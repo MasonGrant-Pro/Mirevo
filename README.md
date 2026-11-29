@@ -1,4 +1,4 @@
-# Daybreak New Tab
+# Mirevo
 
 A personal replacement for Momentum. It replaces Chrome's new tab page with:
 

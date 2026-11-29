@@ -4,7 +4,7 @@ import { local, today } from './store.js';
 
 const W = Math.min(2560, Math.round(screen.width * devicePixelRatio));
 const H = Math.min(1600, Math.round(screen.height * devicePixelRatio));
-const UTM = '?utm_source=daybreak_new_tab&utm_medium=referral';
+const UTM = '?utm_source=mirevo&utm_medium=referral';
 
 function sourceKey(s) {
   return s.photoSource === 'unsplash' && s.unsplashKey ? `unsplash:${s.unsplashQuery || ''}` : 'picsum';
