@@ -13,11 +13,14 @@ export const DEFAULT_FEEDS = [
 export const DEFAULTS = {
   userName: '',
   clock24: false,
-  show: { search: true, focus: true, quote: true, news: true },
+  show: { search: true, links: true, weather: true, focus: true, quote: true, news: true, todo: true, timer: true },
   photoSource: 'picsum',
   photoChange: 'daily',
   unsplashKey: '',
   unsplashQuery: 'landscape, nature',
+  weatherLocation: '',
+  weatherUnits: navigator.language === 'en-US' ? 'f' : 'c',
+  timer: { focus: 25, short: 5, long: 15 },
   feedItems: 5,
   feeds: DEFAULT_FEEDS,
 };
@@ -28,8 +31,11 @@ export async function loadSettings() {
     ...structuredClone(DEFAULTS),
     ...settings,
     show: { ...DEFAULTS.show, ...settings.show },
+    timer: { ...DEFAULTS.timer, ...settings.timer },
   };
 }
+
+const clampInt = (v, min, max, fallback) => Math.min(max, Math.max(min, parseInt(v, 10) || fallback));
 
 export function saveSettings(s) {
   return sync.set({ settings: s });
@@ -58,6 +64,9 @@ export function initSettingsUI(getSettings, onChange) {
     el('photoChange').value = s.photoChange;
     el('unsplashKey').value = s.unsplashKey;
     el('unsplashQuery').value = s.unsplashQuery;
+    el('weatherLocation').value = s.weatherLocation;
+    el('weatherUnits').value = s.weatherUnits;
+    for (const k of Object.keys(s.timer)) el(`timer.${k}`).value = s.timer[k];
     el('feedItems').value = s.feedItems;
     renderFeedEditor();
     toggleConditional();
@@ -75,7 +84,14 @@ export function initSettingsUI(getSettings, onChange) {
       photoChange: el('photoChange').value,
       unsplashKey: el('unsplashKey').value.trim(),
       unsplashQuery: el('unsplashQuery').value.trim(),
-      feedItems: Math.min(20, Math.max(1, parseInt(el('feedItems').value, 10) || DEFAULTS.feedItems)),
+      weatherLocation: el('weatherLocation').value.trim(),
+      weatherUnits: el('weatherUnits').value,
+      timer: {
+        focus: clampInt(el('timer.focus').value, 1, 180, DEFAULTS.timer.focus),
+        short: clampInt(el('timer.short').value, 1, 60, DEFAULTS.timer.short),
+        long: clampInt(el('timer.long').value, 1, 120, DEFAULTS.timer.long),
+      },
+      feedItems: clampInt(el('feedItems').value, 1, 20, DEFAULTS.feedItems),
     };
   }
 
@@ -164,9 +180,18 @@ export function initSettingsUI(getSettings, onChange) {
     if (e.target === dialog) dialog.close(); // click on the backdrop
   });
 
-  $('#open-settings').addEventListener('click', () => {
+  // section: optional fieldset id suffix to scroll to, e.g. "weather"
+  function open(section) {
     s = structuredClone(getSettings());
     fill();
     dialog.showModal();
-  });
+    const target = section && $(`#settings-${section}`);
+    if (target) {
+      target.scrollIntoView({ block: 'start' });
+      target.querySelector('input, select')?.focus();
+    }
+  }
+
+  $('#open-settings').addEventListener('click', () => open());
+  return { open };
 }

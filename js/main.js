@@ -4,8 +4,13 @@ import { loadSettings, saveSettings, initSettingsUI } from './settings.js';
 import { initPhoto, changePhoto } from './photo.js';
 import { renderNews } from './feeds.js';
 import { QUOTES, quoteIndexForToday } from './quotes.js';
+import { initWeather, refreshWeather } from './weather.js';
+import { initLinks } from './links.js';
+import { initTodo } from './todo.js';
+import { initTimer, renderTimer } from './timer.js';
 
 let settings;
+let settingsUI;
 let currentDay = today();
 
 /* ---------- Clock & greeting ---------- */
@@ -174,9 +179,16 @@ async function initNews() {
 /* ---------- Settings ---------- */
 
 function applyVisibility() {
-  $('#search').hidden = !settings.show.search;
-  $('#toggle-news').hidden = !settings.show.news;
-  if (!settings.show.news) setNewsOpen(false, false);
+  const show = settings.show;
+  $('#search').hidden = !show.search;
+  $('#links').hidden = !show.links;
+  $('#weather').hidden = !show.weather;
+  $('#toggle-news').hidden = !show.news;
+  $('#toggle-todo').hidden = !show.todo;
+  $('#toggle-timer').hidden = !show.timer;
+  if (!show.news) setNewsOpen(false, false);
+  if (!show.todo) $('#todo-panel').hidden = true;
+  if (!show.timer) $('#timer-panel').hidden = true;
 }
 
 function onSettingsChanged(next, changed) {
@@ -196,6 +208,10 @@ function onSettingsChanged(next, changed) {
   if (['photoSource', 'unsplashKey', 'unsplashQuery'].some((k) => changed.has(k))) {
     newPhoto({ discardQueued: true });
   }
+  if (changed.has('weatherLocation') || changed.has('weatherUnits') || changed.has('show')) {
+    refreshWeather(changed.has('weatherLocation') || changed.has('weatherUnits'));
+  }
+  renderTimer();
 }
 
 /* ---------- Start ---------- */
@@ -216,10 +232,14 @@ async function start() {
     renderQuote();
   });
   $('#next-photo').addEventListener('click', () => newPhoto());
-  initSettingsUI(() => settings, onSettingsChanged);
+  settingsUI = initSettingsUI(() => settings, onSettingsChanged);
 
   initPhoto(settings, showPhoto);
   initNews();
+  initLinks();
+  initTodo();
+  initTimer(() => settings);
+  initWeather(() => settings, (section) => settingsUI.open(section));
 
   // Keep several open tabs in step (focus/name changed in another tab).
   onSyncChange((changes) => {

@@ -13,10 +13,31 @@
 
   <main class="app">
     <header class="top">
-      <form id="search" class="search" autocomplete="off" role="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="search-input" type="search" placeholder="Search" aria-label="Search the web">
-      </form>
+      <div class="top-left">
+        <form id="search" class="search" autocomplete="off" role="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="search-input" type="search" placeholder="Search" aria-label="Search the web">
+        </form>
+        <div id="links" class="links">
+          <nav id="links-list" class="links-list" aria-label="Quick links"></nav>
+          <button id="add-link" class="icon-btn small" type="button" title="Add a quick link" aria-label="Add a quick link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+          <form id="link-form" class="popover pop-below-left" hidden autocomplete="off">
+            <h2 class="pop-title">Add a quick link</h2>
+            <input id="link-url" class="pop-input" placeholder="Website, e.g. bbc.co.uk" spellcheck="false" required>
+            <input id="link-name" class="pop-input" placeholder="Name (optional)" maxlength="30">
+            <button class="btn" type="submit">Add link</button>
+          </form>
+        </div>
+      </div>
+
+      <button id="timer-pill" class="timer-pill" type="button" hidden></button>
+
+      <div id="weather" class="weather">
+        <button id="weather-btn" class="weather-btn" type="button" aria-label="Weather"></button>
+        <div id="weather-panel" class="popover pop-below-right weather-panel" hidden></div>
+      </div>
     </header>
 
     <section class="center">
@@ -33,6 +54,38 @@
       <div id="credit" class="credit"></div>
       <blockquote id="quote" class="quote" title="Click for another quote"></blockquote>
       <div class="controls">
+        <div id="timer-panel" class="popover pop-above timer-panel" hidden>
+          <div class="timer-modes">
+            <button type="button" data-timer-mode="focus">Focus</button>
+            <button type="button" data-timer-mode="short">Short break</button>
+            <button type="button" data-timer-mode="long">Long break</button>
+          </div>
+          <div id="timer-mode-label" class="timer-mode-label"></div>
+          <div id="timer-display" class="timer-display">25:00</div>
+          <div class="timer-actions">
+            <button id="timer-start" class="btn" type="button">Start</button>
+            <button id="timer-reset" class="text-btn" type="button">Reset</button>
+          </div>
+          <p id="timer-sessions" class="pop-note"></p>
+        </div>
+
+        <div id="todo-panel" class="popover pop-above todo-panel" hidden>
+          <div class="pop-head">
+            <h2 class="pop-title">To-do</h2>
+            <button id="todo-clear-done" class="text-btn" type="button" hidden>Clear done</button>
+          </div>
+          <ul id="todo-list" class="todo-list"></ul>
+          <p id="todo-empty" class="pop-note">Nothing on your list yet.</p>
+          <input id="todo-input" class="pop-input" placeholder="Add a to-do and press Enter" maxlength="200" autocomplete="off">
+        </div>
+
+        <button id="toggle-timer" class="icon-btn" type="button" title="Focus timer" aria-label="Focus timer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4l2.5 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="toggle-todo" class="icon-btn has-badge" type="button" title="To-do list" aria-label="To-do list">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="todo-badge" class="badge" hidden></span>
+        </button>
         <button id="next-photo" class="icon-btn" type="button" title="New photo" aria-label="New photo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -79,10 +132,38 @@
 
         <fieldset>
           <legend>Show on the page</legend>
-          <label class="check"><input type="checkbox" name="show.search"> Search box</label>
-          <label class="check"><input type="checkbox" name="show.focus"> Daily focus</label>
-          <label class="check"><input type="checkbox" name="show.quote"> Quote</label>
-          <label class="check"><input type="checkbox" name="show.news"> News feeds</label>
+          <div class="check-grid">
+            <label class="check"><input type="checkbox" name="show.search"> Search box</label>
+            <label class="check"><input type="checkbox" name="show.links"> Quick links</label>
+            <label class="check"><input type="checkbox" name="show.weather"> Weather</label>
+            <label class="check"><input type="checkbox" name="show.focus"> Daily focus</label>
+            <label class="check"><input type="checkbox" name="show.quote"> Quote</label>
+            <label class="check"><input type="checkbox" name="show.news"> News feeds</label>
+            <label class="check"><input type="checkbox" name="show.todo"> To-do list</label>
+            <label class="check"><input type="checkbox" name="show.timer"> Focus timer</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="settings-weather">
+          <legend>Weather</legend>
+          <label class="field">Location <input name="weatherLocation" placeholder="Leave blank to use your current location" autocomplete="off"></label>
+          <p class="hint">A town name works, e.g. "Brighton, UK" or "Portland, Oregon".</p>
+          <label class="field">Units
+            <select name="weatherUnits">
+              <option value="c">Celsius (°C)</option>
+              <option value="f">Fahrenheit (°F)</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Focus timer (minutes)</legend>
+          <div class="timer-fields">
+            <label class="field">Focus <input type="number" name="timer.focus" min="1" max="180"></label>
+            <label class="field">Short break <input type="number" name="timer.short" min="1" max="60"></label>
+            <label class="field">Long break <input type="number" name="timer.long" min="1" max="120"></label>
+          </div>
+          <p class="hint">Every fourth break is a long one. You'll get a notification when time's up, even with no tab open.</p>
         </fieldset>
 
         <fieldset>

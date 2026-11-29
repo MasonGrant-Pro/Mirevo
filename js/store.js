@@ -26,13 +26,16 @@ function localStorageArea(prefix) {
 export const sync = isExtension ? chrome.storage.sync : localStorageArea('sync:');
 export const local = isExtension ? chrome.storage.local : localStorageArea('local:');
 
-export function onSyncChange(callback) {
+// Fires when another tab (or the background worker) changes storage.
+export function onStorageChange(areaName, callback) {
   if (isExtension) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'sync') callback(changes);
+      if (area === areaName) callback(changes);
     });
   }
 }
+
+export const onSyncChange = (callback) => onStorageChange('sync', callback);
 
 export function today(d = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
