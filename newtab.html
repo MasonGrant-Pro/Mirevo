@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="css/newtab.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div id="bg" class="bg"></div>
+  <div class="scrim"></div>
+
+  <main class="app">
+    <header class="top">
+      <form id="search" class="search" autocomplete="off" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="search-input" type="search" placeholder="Search" aria-label="Search the web">
+      </form>
+    </header>
+
+    <section class="center">
+      <div id="clock" class="clock" aria-live="off"></div>
+      <h1 id="greeting" class="greeting"></h1>
+      <form id="name-form" class="name-form" hidden>
+        <label for="name-input">Hello, what's your name?</label>
+        <input id="name-input" class="line-input" maxlength="40" autocomplete="given-name">
+      </form>
+      <div id="focus" class="focus"></div>
+    </section>
+
+    <footer class="bottom">
+      <div id="credit" class="credit"></div>
+      <blockquote id="quote" class="quote" title="Click for another quote"></blockquote>
+      <div class="controls">
+        <button id="next-photo" class="icon-btn" type="button" title="New photo" aria-label="New photo">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="toggle-news" class="icon-btn" type="button" title="News" aria-label="Show news" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="open-settings" class="icon-btn" type="button" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <aside id="news" class="news" hidden aria-label="News feeds">
+    <div class="news-head">
+      <h2>News</h2>
+      <div>
+        <button id="refresh-news" class="icon-btn small" type="button" title="Refresh feeds" aria-label="Refresh feeds">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button id="close-news" class="icon-btn small" type="button" title="Hide news" aria-label="Hide news">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="news-list" class="news-list"></div>
+  </aside>
+
+  <dialog id="settings" class="settings">
+    <form id="settings-form" method="dialog">
+      <header class="settings-head">
+        <h2>Settings</h2>
+        <button class="icon-btn small" value="close" aria-label="Close settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+
+      <div class="settings-body">
+        <fieldset>
+          <legend>General</legend>
+          <label class="field">Your name <input name="userName" maxlength="40"></label>
+          <label class="check"><input type="checkbox" name="clock24"> 24-hour clock</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Show on the page</legend>
+          <label class="check"><input type="checkbox" name="show.search"> Search box</label>
+          <label class="check"><input type="checkbox" name="show.focus"> Daily focus</label>
+          <label class="check"><input type="checkbox" name="show.quote"> Quote</label>
+          <label class="check"><input type="checkbox" name="show.news"> News feeds</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Background photo</legend>
+          <label class="field">Source
+            <select name="photoSource">
+              <option value="picsum">Picsum (no key needed)</option>
+              <option value="unsplash">Unsplash (free API key, pick your topics)</option>
+            </select>
+          </label>
+          <div data-when="unsplash">
+            <label class="field">Unsplash access key <input name="unsplashKey" autocomplete="off" spellcheck="false"></label>
+            <label class="field">Topics <input name="unsplashQuery" placeholder="e.g. mountains, coast, forest"></label>
+            <p class="hint">Get a free key: unsplash.com/developers → New Application → copy the "Access Key".</p>
+          </div>
+          <label class="field">New photo
+            <select name="photoChange">
+              <option value="daily">Once a day</option>
+              <option value="tab">Every new tab</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>News feeds</legend>
+          <label class="field inline">Items per feed <input type="number" name="feedItems" min="1" max="20"></label>
+          <ul id="feed-editor" class="feed-editor"></ul>
+          <div class="add-feed">
+            <input id="new-feed-url" type="url" placeholder="Paste an RSS or Atom feed URL" spellcheck="false">
+            <button type="button" id="add-feed" class="btn">Add</button>
+          </div>
+          <p id="feed-error" class="hint error" hidden></p>
+        </fieldset>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

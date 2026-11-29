@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Daybreak New Tab",
+  "description": "A personal new tab: photo, clock, daily focus, quotes and your news feeds.",
+  "version": "0.1.0",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": ["storage", "unlimitedStorage", "search"],
+  "host_permissions": ["<all_urls>"]
+}

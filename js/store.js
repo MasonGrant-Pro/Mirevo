@@ -1,0 +1,40 @@
+// Storage wrapper. Inside the extension this uses chrome.storage (sync = settings
+// that follow your Google profile, local = big cached things like photos/feeds).
+// Opened as a plain web page (for development) it falls back to localStorage.
+
+export const isExtension = typeof chrome !== 'undefined' && !!chrome?.storage?.local;
+
+function localStorageArea(prefix) {
+  return {
+    async get(keys) {
+      const out = {};
+      for (const k of [].concat(keys)) {
+        const v = localStorage.getItem(prefix + k);
+        if (v !== null) out[k] = JSON.parse(v);
+      }
+      return out;
+    },
+    async set(obj) {
+      for (const [k, v] of Object.entries(obj)) localStorage.setItem(prefix + k, JSON.stringify(v));
+    },
+    async remove(keys) {
+      for (const k of [].concat(keys)) localStorage.removeItem(prefix + k);
+    },
+  };
+}
+
+export const sync = isExtension ? chrome.storage.sync : localStorageArea('sync:');
+export const local = isExtension ? chrome.storage.local : localStorageArea('local:');
+
+export function onSyncChange(callback) {
+  if (isExtension) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'sync') callback(changes);
+    });
+  }
+}
+
+export function today(d = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
