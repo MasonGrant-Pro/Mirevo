@@ -1,6 +1,8 @@
 import { sync } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { fetchFeed } from './feeds.js';
+import { MAX_CLOCKS, validTimeZone } from './clocks.js';
+import { downloadBackup, readBackup, restoreBackup } from './backup.js';
 import { attachPlaceSuggest, placeLabel } from './places.js';
 
 export const DEFAULT_FEEDS = [
@@ -14,7 +16,8 @@ export const DEFAULT_FEEDS = [
 export const DEFAULTS = {
   userName: '',
   clock24: false,
-  show: { search: true, links: true, weather: true, focus: true, quote: true, news: true, todo: true, timer: true },
+  linksNewTab: true,
+  show: { search: true, links: true, weather: true, focus: true, quote: true, news: true, todo: true, timer: true, notes: true, clocks: true },
   photoSource: 'picsum',
   photoChange: 'daily',
   unsplashKey: '',
@@ -24,6 +27,7 @@ export const DEFAULTS = {
   todoPriority: true,
   weatherUnits: navigator.language === 'en-US' ? 'f' : 'c',
   timer: { focus: 25, short: 5, long: 15 },
+  clocks: [], // { id, name, tz }
   feedItems: 5,
   feeds: DEFAULT_FEEDS,
 };
@@ -62,6 +66,7 @@ export function initSettingsUI(getSettings, onChange) {
   function fill() {
     el('userName').value = s.userName;
     el('clock24').checked = s.clock24;
+    el('linksNewTab').value = s.linksNewTab ? 'new' : 'same';
     for (const k of Object.keys(s.show)) el(`show.${k}`).checked = s.show[k];
     el('photoSource').value = s.photoSource;
     el('photoChange').value = s.photoChange;
@@ -73,6 +78,8 @@ export function initSettingsUI(getSettings, onChange) {
     for (const k of Object.keys(s.timer)) el(`timer.${k}`).value = s.timer[k];
     el('feedItems').value = s.feedItems;
     renderFeedEditor();
+    renderClockEditor();
+    resetBackup();
     toggleConditional();
   }
 
@@ -83,6 +90,7 @@ export function initSettingsUI(getSettings, onChange) {
       ...s,
       userName: el('userName').value.trim(),
       clock24: el('clock24').checked,
+      linksNewTab: el('linksNewTab').value === 'new',
       show,
       photoSource: el('photoSource').value,
       photoChange: el('photoChange').value,
@@ -108,34 +116,104 @@ export function initSettingsUI(getSettings, onChange) {
     }
   }
 
-  function moveFeed(i, delta) {
-    const feeds = [...s.feeds];
-    const j = i + delta;
-    if (j < 0 || j >= feeds.length) return;
-    [feeds[i], feeds[j]] = [feeds[j], feeds[i]];
-    commit({ ...s, feeds }).then(renderFeedEditor);
-  }
-
-  function renderFeedEditor() {
-    const list = $('#feed-editor');
+  // An editable, reorderable list: feeds and world clocks both use it.
+  function renderEditor(list, key, nameField, label, detail) {
+    const redraw = () => renderEditor(list, key, nameField, label, detail);
+    const change = (items) => commit({ ...s, [key]: items });
+    const move = (i, delta) => {
+      const items = [...s[key]];
+      const j = i + delta;
+      if (j < 0 || j >= items.length) return;
+      [items[i], items[j]] = [items[j], items[i]];
+      change(items).then(redraw);
+    };
     list.replaceChildren(
-      ...s.feeds.map((f, i) => {
-        const name = h('input', { class: 'feed-name', value: f.title, 'aria-label': 'Feed name', 'data-feed': '' });
+      ...s[key].map((item, i) => {
+        const name = h('input', { class: 'feed-name', value: item[nameField], maxlength: '60', 'aria-label': `${label} name` });
         name.addEventListener('change', () => {
-          const feeds = s.feeds.map((x, k) => (k === i ? { ...x, title: name.value.trim() || x.title } : x));
-          commit({ ...s, feeds });
+          change(s[key].map((x, k) => (k === i ? { ...x, [nameField]: name.value.trim() || x[nameField] } : x)));
         });
-        const btn = (icon, label, fn) =>
-          h('button', { type: 'button', class: 'icon-btn small', title: label, 'aria-label': label, onclick: fn }, svgIcon(ICONS[icon]));
+        const btn = (icon, title, fn) =>
+          h('button', { type: 'button', class: 'icon-btn small', title, 'aria-label': `${title}: ${item[nameField]}`, onclick: fn }, svgIcon(ICONS[icon]));
         return h('li', {},
           name,
-          h('div', { class: 'feed-url', title: f.url }, f.url),
+          h('div', { class: 'feed-url', title: detail(item) }, detail(item)),
           h('div', { class: 'feed-actions' },
-            btn('up', 'Move up', () => moveFeed(i, -1)),
-            btn('down', 'Move down', () => moveFeed(i, 1)),
-            btn('close', 'Remove feed', () => commit({ ...s, feeds: s.feeds.filter((_, k) => k !== i) }).then(renderFeedEditor))));
+            btn('up', 'Move up', () => move(i, -1)),
+            btn('down', 'Move down', () => move(i, 1)),
+            btn('close', 'Remove', () => change(s[key].filter((_, k) => k !== i)).then(redraw))));
       })
     );
+  }
+
+  const renderFeedEditor = () => renderEditor($('#feed-editor'), 'feeds', 'title', 'Feed', (f) => f.url);
+
+  function renderClockEditor() {
+    renderEditor($('#clock-editor'), 'clocks', 'name', 'Clock', (c) => c.tz.replace(/_/g, ' '));
+  }
+
+  function clockError(text) {
+    $('#clock-error').textContent = text;
+    $('#clock-error').hidden = !text;
+  }
+
+  async function addClock(place) {
+    $('#new-clock').value = '';
+    if (!validTimeZone(place.tz)) return clockError(`No time zone was found for ${place.name}.`);
+    if (s.clocks.length >= MAX_CLOCKS) return clockError(`You can have up to ${MAX_CLOCKS} clocks. Remove one first.`);
+    clockError('');
+    await commit({ ...s, clocks: [...s.clocks, { id: crypto.randomUUID(), name: place.name, tz: place.tz }] });
+    renderClockEditor();
+  }
+
+  /* Backup */
+
+  let pendingBackup = null;
+
+  function backupMessage(text, isError = false) {
+    $('#backup-message').textContent = text;
+    $('#backup-message').classList.toggle('error', isError);
+    $('#backup-message').hidden = !text;
+  }
+
+  function resetBackup() {
+    pendingBackup = null;
+    $('#backup-confirm').hidden = true;
+    $('#backup-file').value = '';
+    backupMessage('');
+    clockError('');
+  }
+
+  async function chooseBackup() {
+    const file = $('#backup-file').files[0];
+    if (!file) return;
+    const text = await file.text();
+    resetBackup();
+    try {
+      pendingBackup = readBackup(text);
+    } catch (e) {
+      return backupMessage(e.message, true);
+    }
+    const { exported, ...counts } = pendingBackup.summary;
+    const parts = Object.entries(counts).map(([k, n]) => `${n} ${n === 1 ? k.slice(0, -1) : k}`);
+    const when = exported ? ` from ${exported.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
+    $('#backup-summary').textContent = `This backup${when} has ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}. Importing replaces everything in Mirevo now.`;
+    $('#backup-confirm').hidden = false;
+    $('#backup-confirm').scrollIntoView({ block: 'nearest' });
+  }
+
+  async function importBackup() {
+    const button = $('#backup-yes');
+    button.disabled = true;
+    try {
+      await restoreBackup(pendingBackup);
+      location.reload();
+    } catch (e) {
+      resetBackup();
+      backupMessage(e.message, true);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function addFeed() {
@@ -165,7 +243,7 @@ export function initSettingsUI(getSettings, onChange) {
   }
 
   form.addEventListener('change', (e) => {
-    if (e.target.closest('#feed-editor, .add-feed')) return;
+    if (e.target.closest('#feed-editor, #clock-editor, .add-feed, #settings-clocks, #settings-backup')) return;
     toggleConditional();
     commit(readGeneral());
   });
@@ -179,13 +257,31 @@ export function initSettingsUI(getSettings, onChange) {
       addFeed();
     }
   });
-  // Enter in a feed name shouldn't close the dialog
-  $('#feed-editor').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      e.target.blur();
-    }
+  // Enter in a name shouldn't close the dialog
+  for (const list of [$('#feed-editor'), $('#clock-editor')]) {
+    list.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.matches('input')) {
+        e.preventDefault();
+        e.target.blur();
+      }
+    });
+  }
+  attachPlaceSuggest($('#new-clock'), $('#clock-list'), addClock, (p) => {
+    const where = [...new Set([p.admin1, p.country].filter(Boolean))].join(', ');
+    return p.tz ? where : `${where} (no time zone)`;
   });
+  $('#new-clock').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') e.preventDefault();
+  });
+  $('#backup-export').addEventListener('click', async () => {
+    resetBackup();
+    await downloadBackup();
+    backupMessage('Backup saved to your downloads.');
+  });
+  $('#backup-import').addEventListener('click', () => $('#backup-file').click());
+  $('#backup-file').addEventListener('change', chooseBackup);
+  $('#backup-yes').addEventListener('click', importBackup);
+  $('#backup-no').addEventListener('click', resetBackup);
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close(); // click on the backdrop
   });

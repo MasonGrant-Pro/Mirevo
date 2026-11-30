@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirevo Help &amp; FAQ</title>
+  <link rel="icon" href="icons/icon-32.png">
+  <link rel="stylesheet" href="css/help.css">
+</head>
+<body>
+  <main>
+    <header>
+      <img src="icons/icon-128.png" alt="" width="48" height="48">
+      <h1>Help &amp; FAQ</h1>
+    </header>
+    <nav aria-label="Sections">
+      <a href="#start">Getting around</a>
+      <a href="#faq">FAQ</a>
+      <a href="#fix">Fixing problems</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+
+    <section id="start">
+      <h2>Getting around</h2>
+      <dl>
+        <dt>Opening panels</dt>
+        <dd>Notes, Weather and To-do are on/off buttons. Push one to open it and push again to close it. What's open carries over to your other tabs and every new one. News Feeds and the focus timer open over the top and close when you click away.</dd>
+        <dt>Search and quick links</dt>
+        <dd>Search uses your default search engine. Click <b>+</b> beside it to add a site. Hover a link to remove it, or drag to reorder.</dd>
+        <dt>News Feeds</dt>
+        <dd>Hover the button for your feeds, then hover a feed for its top stories. Click the button to keep it open until you click away. <b>Show all in side panel</b> opens every feed on the right.</dd>
+        <dt>Weather</dt>
+        <dd>Click it for five days, then click a day for the hour-by-hour view. <b>Precip</b> is the chance of rain, sleet or snow.</dd>
+        <dt>World clocks</dt>
+        <dd>Add up to six cities in <b>Settings → World clocks</b>. They appear above the main clock. Hover a clock to see how far ahead or behind you it is.</dd>
+        <dt>Daily focus</dt>
+        <dd>Type the one thing that matters today and press Enter. It clears itself the next day.</dd>
+        <dt>To-do list</dt>
+        <dd>Tasks live in up to five tabs. Click a task's name for its details: edit it with the pencil, move it to another tab, set its priority or see when it was added. Drag tasks or tabs to reorder them.</dd>
+        <dt>Notes</dt>
+        <dd>Click <b>Notes</b> under News Feeds. Notes save as you type, and the first line becomes the title.</dd>
+        <dt>Focus timer</dt>
+        <dd>Focus sessions and breaks, with a longer break every fourth time. It keeps running if you close the tab.</dd>
+      </dl>
+    </section>
+
+    <section id="faq">
+      <h2>FAQ</h2>
+      <details id="footer">
+        <summary>What's the bar across the bottom, and can I hide it?</summary>
+        <p>The bar showing "Mirevo" and "Customise Chrome" belongs to Chrome, which adds it to any new tab page that comes from an extension. Right-click it and choose <b>Hide footer on New Tab page</b>.</p>
+      </details>
+      <details>
+        <summary>How do I find a site's feed address?</summary>
+        <p>Look for an RSS link in the site's footer, or try adding <code>/feed</code>, <code>/rss</code> or <code>/rss.xml</code> to its address. Paste what you find into <b>Settings → News Feeds</b>. For sites with no feed, a service such as RSSHub or rss.app can make one.</p>
+      </details>
+      <details>
+        <summary>Can links open in the same tab?</summary>
+        <p>Yes. Quick links and news stories open in a new tab unless you change <b>Settings → General → Open links in</b>. Searches always use the current tab.</p>
+      </details>
+      <details>
+        <summary>Can I choose the kind of photos I see?</summary>
+        <p>Yes. In <b>Settings → Background photo</b>, switch to Unsplash, paste a free access key from unsplash.com/developers and list your topics.</p>
+      </details>
+      <details>
+        <summary>Does Mirevo sync between my computers?</summary>
+        <p>If Chrome is signed in with sync on, your settings, focus, links and tasks follow your profile. Notes stay on the computer you wrote them on, because Chrome's sync space is too small for them.</p>
+      </details>
+      <details>
+        <summary>How do I move everything to another computer?</summary>
+        <p>In <b>Settings → Backup</b>, choose <b>Export</b>. On the other computer choose <b>Import…</b> and pick that file. Importing replaces what's there, and you see what's in the file before anything changes. Your Unsplash key isn't included, so enter it again if you use one.</p>
+      </details>
+      <details>
+        <summary>What happens to my data if I remove Mirevo?</summary>
+        <p>Chrome deletes the notes, cached photos and other data kept on that computer. Export a backup first.</p>
+      </details>
+      <details>
+        <summary>How many tasks can I keep?</summary>
+        <p>About 500, depending on their length. If Chrome refuses to save one, Mirevo tells you. <b>Clear done</b> frees up space.</p>
+      </details>
+    </section>
+
+    <section id="fix">
+      <h2>Fixing problems</h2>
+      <details>
+        <summary>The weather says "Set weather location"</summary>
+        <p>Click it and pick your town from the suggestions. To use your current location instead on a Mac, turn on <b>System Settings → Privacy &amp; Security → Location Services → Google Chrome</b>.</p>
+      </details>
+      <details>
+        <summary>The timer finishes but I get no notification</summary>
+        <p>On a Mac, allow Google Chrome in <b>System Settings → Notifications</b>, and check that a Focus mode isn't silencing it. Chrome needs to be running.</p>
+      </details>
+      <details>
+        <summary>A feed won't load</summary>
+        <p>The site may be down, have moved its feed or be refusing automated visits. Open the feed address in a tab: if you don't see the feed, remove it in Settings and look for a new address.</p>
+      </details>
+      <details>
+        <summary>Another page appears when I open a tab</summary>
+        <p>Only one extension can control the new tab page. Turn off any others at <code>chrome://extensions</code>.</p>
+      </details>
+      <details>
+        <summary>A change hasn't shown up after updating</summary>
+        <p>Click the reload icon on Mirevo's card at <code>chrome://extensions</code>, then open a new tab.</p>
+      </details>
+      <details>
+        <summary>The Errors page asks "Is the 'geolocation' permission appropriate?"</summary>
+        <p>This is usually an old entry from a tab opened partway through an update. Click <b>Clear all</b>, then reload Mirevo.</p>
+      </details>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p>Mirevo has no account, server or tracking. Your writing stays in Chrome's own storage. Mirevo contacts only the photo source you choose, Open-Meteo for weather and town lookup, BigDataCloud to name your town if you use your current location, and the feeds you add.</p>
+    </section>
+  </main>
+</body>
+</html>

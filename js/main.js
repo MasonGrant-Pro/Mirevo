@@ -8,6 +8,9 @@ import { initWeather, refreshWeather } from './weather.js';
 import { initLinks } from './links.js';
 import { initTodo, renderTodo } from './todo.js';
 import { initNewsMenu, resetNewsMenu } from './newsmenu.js';
+import { loadPanels, refreshPanels, watchLayout } from './panels.js';
+import { renderClocks } from './clocks.js';
+import { initNotes } from './notes.js';
 import { initTimer, renderTimer } from './timer.js';
 
 let settings;
@@ -44,6 +47,7 @@ function initNameForm() {
 
 function tick() {
   renderClock();
+  renderClocks(settings);
   renderGreeting();
   if (today() !== currentDay) {
     currentDay = today();
@@ -185,15 +189,18 @@ function applyVisibility() {
   $('#news-menu').hidden = !show.news;
   $('#toggle-todo').hidden = !show.todo;
   $('#toggle-timer').hidden = !show.timer;
+  $('#toggle-notes').hidden = !show.notes;
   if (!show.news) setNewsOpen(false, false);
-  if (!show.todo) $('#todo-panel').hidden = true;
   if (!show.timer) $('#timer-panel').hidden = true;
+  refreshPanels();
+  $('base').target = settings.linksNewTab ? '_blank' : '_self'; // default for every link on the page
 }
 
 function onSettingsChanged(next, changed) {
   settings = next;
   applyVisibility();
   renderClock();
+  renderClocks(settings);
   renderGreeting();
   renderQuote();
   if (changed.has('show')) {
@@ -219,8 +226,10 @@ function onSettingsChanged(next, changed) {
 
 async function start() {
   settings = await loadSettings();
+  await loadPanels();
   applyVisibility();
   renderClock();
+  renderClocks(settings);
   renderGreeting();
   renderQuote();
   initNameForm();
@@ -240,8 +249,10 @@ async function start() {
   initNewsMenu(() => settings, () => setNewsOpen(true));
   initLinks();
   initTodo(() => settings);
+  initNotes(() => settings);
   initTimer(() => settings);
   initWeather(() => settings, (section) => settingsUI.open(section));
+  watchLayout();
 
   // Keep several open tabs in step (focus/name changed in another tab).
   onSyncChange((changes) => {

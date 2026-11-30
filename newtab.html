@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mirevo</title>
+  <base target="_blank">
   <link rel="stylesheet" href="css/newtab.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -33,13 +34,43 @@
         </div>
         </div>
         <div id="news-menu" class="news-menu">
-          <button id="news-menu-btn" class="news-menu-btn" type="button" aria-expanded="false" aria-controls="news-flyout">
+          <button id="news-menu-btn" class="side-btn" type="button" aria-expanded="false" aria-controls="news-flyout">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span>News Feeds</span>
           </button>
           <div id="news-flyout" class="news-flyout" hidden>
             <div id="news-feeds" class="news-feeds"></div>
             <div id="news-stories" class="news-stories" hidden></div>
+          </div>
+        </div>
+        <div id="notes-menu" class="notes-menu">
+          <button id="toggle-notes" class="side-btn" type="button" aria-controls="notes-panel">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Notes</span>
+          </button>
+          <div id="notes-panel" class="popover notes-panel" hidden>
+            <div class="notes-side">
+              <div class="pop-head">
+                <h2 class="pop-title">Notes</h2>
+                <button id="note-new" class="icon-btn small" type="button" title="New note" aria-label="New note">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <ul id="note-list" class="note-list"></ul>
+              <p id="note-none" class="pop-note">No notes yet. Click + to start one.</p>
+            </div>
+            <div id="note-editor" class="note-editor" hidden>
+              <textarea id="note-text" placeholder="Start typing. The first line becomes the title." aria-label="Note" spellcheck="true"></textarea>
+              <div class="note-foot">
+                <span id="note-status" class="note-status" role="status"></span>
+                <span id="note-confirm" class="note-confirm" hidden>
+                  Delete this note?
+                  <button id="note-confirm-yes" class="text-btn danger" type="button">Delete</button>
+                  <button id="note-confirm-no" class="text-btn" type="button">Cancel</button>
+                </span>
+                <button id="note-delete" class="icon-btn small" type="button" title="Delete note" aria-label="Delete note"></button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -53,7 +84,10 @@
     </header>
 
     <section class="center">
-      <div id="clock" class="clock" aria-live="off"></div>
+      <div class="clock-wrap">
+        <ul id="clocks" class="clocks" aria-label="World clocks" hidden></ul>
+        <div id="clock" class="clock" aria-live="off"></div>
+      </div>
       <h1 id="greeting" class="greeting"></h1>
       <form id="name-form" class="name-form" hidden>
         <label for="name-input">Hello, what's your name?</label>
@@ -66,6 +100,25 @@
       <div id="credit" class="credit"></div>
       <blockquote id="quote" class="quote" title="Click for another quote"></blockquote>
       <div class="controls">
+        <div id="dock" class="dock">
+          <div id="todo-panel" class="popover todo-panel" hidden>
+            <div class="todo-tabbar">
+              <div id="todo-tabs" class="todo-tabs" aria-label="To-do tabs"></div>
+              <div id="todo-tab-tools" class="todo-tab-tools"></div>
+            </div>
+            <div id="todo-confirm" class="todo-confirm" role="alert" hidden></div>
+            <div id="todo-tools" class="pop-head">
+              <button id="todo-sort" class="text-btn toggle" type="button" aria-pressed="false">Sort by priority</button>
+              <button id="todo-clear-done" class="text-btn" type="button" hidden>Clear done</button>
+            </div>
+            <p id="todo-error" class="hint error" role="alert" hidden></p>
+            <ul id="todo-list" class="todo-list"></ul>
+            <p id="todo-empty" class="pop-note">Nothing on your list yet.</p>
+            <input id="todo-input" class="pop-input" placeholder="Add a to-do and press Enter" maxlength="200" autocomplete="off">
+          </div>
+        </div>
+
+
         <div id="timer-panel" class="popover pop-above timer-panel" hidden>
           <div class="timer-modes">
             <button type="button" data-timer-mode="focus">Focus</button>
@@ -80,23 +133,6 @@
           </div>
           <p id="timer-sessions" class="pop-note"></p>
         </div>
-
-        <div id="todo-panel" class="popover pop-above todo-panel" hidden>
-          <div class="todo-tabbar">
-            <div id="todo-tabs" class="todo-tabs" aria-label="To-do tabs"></div>
-            <div id="todo-tab-tools" class="todo-tab-tools"></div>
-          </div>
-          <div id="todo-confirm" class="todo-confirm" role="alert" hidden></div>
-          <div id="todo-tools" class="pop-head">
-            <button id="todo-sort" class="text-btn toggle" type="button" aria-pressed="false">Sort by priority</button>
-            <button id="todo-clear-done" class="text-btn" type="button" hidden>Clear done</button>
-          </div>
-          <p id="todo-error" class="hint error" role="alert" hidden></p>
-          <ul id="todo-list" class="todo-list"></ul>
-          <p id="todo-empty" class="pop-note">Nothing on your list yet.</p>
-          <input id="todo-input" class="pop-input" placeholder="Add a to-do and press Enter" maxlength="200" autocomplete="off">
-        </div>
-
         <button id="toggle-timer" class="icon-btn" type="button" title="Focus timer" aria-label="Focus timer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4l2.5 2M9 2h6M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
@@ -133,7 +169,8 @@
     <form id="settings-form" method="dialog">
       <header class="settings-head">
         <h2>Settings</h2>
-        <button class="icon-btn small" value="close" aria-label="Close settings">
+        <a class="settings-help" href="help.html" target="_blank">Help &amp; FAQ</a>
+        <button class="icon-btn small" value="close" aria-label="Close settings" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
       </header>
@@ -143,6 +180,12 @@
           <legend>General</legend>
           <label class="field">Your name <input name="userName" maxlength="40"></label>
           <label class="check"><input type="checkbox" name="clock24"> 24-hour clock</label>
+          <label class="field">Open links in
+            <select name="linksNewTab">
+              <option value="new">A new tab</option>
+              <option value="same">This tab</option>
+            </select>
+          </label>
         </fieldset>
 
         <fieldset>
@@ -156,6 +199,8 @@
             <label class="check"><input type="checkbox" name="show.news"> News Feeds</label>
             <label class="check"><input type="checkbox" name="show.todo"> To-do list</label>
             <label class="check"><input type="checkbox" name="show.timer"> Focus timer</label>
+            <label class="check"><input type="checkbox" name="show.notes"> Notes</label>
+            <label class="check"><input type="checkbox" name="show.clocks"> World clocks</label>
           </div>
         </fieldset>
 
@@ -172,6 +217,16 @@
               <option value="f">Fahrenheit (°F)</option>
             </select>
           </label>
+        </fieldset>
+
+        <fieldset id="settings-clocks">
+          <legend>World clocks</legend>
+          <ul id="clock-editor" class="feed-editor"></ul>
+          <div class="suggest">
+            <label class="field">Add a city <input id="new-clock" placeholder="Start typing, e.g. London" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="clock-list"></label>
+            <ul id="clock-list" class="suggest-list" role="listbox" aria-label="Matching places" hidden></ul>
+          </div>
+          <p id="clock-error" class="hint error" role="alert" hidden></p>
         </fieldset>
 
         <fieldset>
@@ -219,6 +274,22 @@
             <button type="button" id="add-feed" class="btn">Add</button>
           </div>
           <p id="feed-error" class="hint error" hidden></p>
+        </fieldset>
+
+        <fieldset id="settings-backup">
+          <legend>Backup</legend>
+          <p class="hint">One file with your settings, feeds, clocks, links, focus, tasks and notes. Your Unsplash key is left out. Keep the file private: it holds everything you've written.</p>
+          <div class="backup-actions">
+            <button type="button" id="backup-export" class="btn">Export</button>
+            <button type="button" id="backup-import" class="btn quiet">Import…</button>
+            <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          </div>
+          <div id="backup-confirm" class="backup-confirm" hidden>
+            <p id="backup-summary"></p>
+            <button type="button" id="backup-yes" class="btn">Replace everything</button>
+            <button type="button" id="backup-no" class="btn quiet">Cancel</button>
+          </div>
+          <p id="backup-message" class="hint" role="status" hidden></p>
         </fieldset>
       </div>
     </form>

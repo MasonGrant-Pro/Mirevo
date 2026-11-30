@@ -29,6 +29,12 @@ function localStorageArea(prefix) {
 export const sync = isExtension ? chrome.storage.sync : localStorageArea('sync:');
 export const local = isExtension ? chrome.storage.local : localStorageArea('local:');
 
+// Local items whose key starts with a prefix, without loading the big cached photos.
+export async function localByPrefix(prefix) {
+  const keys = local.getKeys ? await local.getKeys() : Object.keys(await local.get(null));
+  return local.get(keys.filter((k) => k.startsWith(prefix)));
+}
+
 // Fires when another tab (or the background worker) changes storage.
 export function onStorageChange(areaName, callback) {
   if (isExtension) {

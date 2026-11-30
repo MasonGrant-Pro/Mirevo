@@ -13,12 +13,18 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **Daily focus:** write down the one thing that matters today, then tick it off. It resets every morning.
 - **Focus timer:** Pomodoro-style focus and break sessions (25/5/15 minutes by default; every fourth break is a long one). The countdown shows at the top of the page and in the tab title, stays in step across all tabs, and sends a desktop notification when time's up, even if no Mirevo tab is open.
 - **To-do list:** tasks split into tabs (Personal and Work to start with; add, rename, reorder or delete them, up to five). Each task has a high, medium or low priority. Click a task's name to edit it (pencil), move it to another tab, change its priority and see when it was added. Sort by priority or drag into your own order. Priorities can be switched off.
+- **Notes:** plain-text notes that save as you type.
+- **World clocks:** up to six cities in a row above the main clock, marked when it's already tomorrow or still yesterday there.
 - **Weather:** current conditions in the corner, and a 5-day forecast with rain chance when you click. Click a day for the hour-by-hour view, with a link to the full forecast. Uses your location, or a town you choose.
 - **Quick links:** a row of your favourite sites, with icons, next to the search box. Drag to reorder.
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine.
 - **Settings sync:** your name, focus, to-dos, links and settings follow your Chrome profile across machines.
+- **Backup:** export everything to one file and import it on another computer.
+- **Help & FAQ:** a built-in guide, linked from the top of Settings.
+- **Panels that stay put:** Notes, Weather and To-do are on/off buttons. What you leave open stays open in other tabs and new ones.
+- **Links your way:** quick links and stories open in a new tab, or the same one if you prefer.
 - **Make it yours:** every widget can be hidden in Settings.
 
 ## Install
@@ -73,6 +79,20 @@ Click the stopwatch in the bottom-right corner. Choose **Focus**, **Short break*
 
 When a session ends you'll hear a chime (in the tab you're looking at) and get a desktop notification. Click the notification to open a new tab. If notifications don't appear on a Mac, allow them for Google Chrome in **System Settings → Notifications**.
 
+### World clocks
+
+In **Settings → World clocks**, start typing a city and pick it from the list. Clocks can be renamed, reordered and removed. Daylight saving is handled automatically.
+
+### Notes
+
+Click **Notes** in the top-left corner, under News Feeds. Notes are kept on the computer you write them on and don't sync, because Chrome's sync storage is too small for them. Use a backup to move them.
+
+### Backup
+
+**Settings → Backup → Export** saves your settings, feeds, clocks, links, focus, tasks and notes to one JSON file. Your Unsplash key is left out. The file isn't encrypted, so keep it private.
+
+**Import…** checks the file and shows what's in it, then replaces everything in Mirevo. If something goes wrong, your current data is put back.
+
 ### News feeds
 
 Paste any RSS or Atom feed URL into **Settings → News Feeds**. Mirevo checks the feed before adding it and uses the feed's own title, which you can rename.
@@ -95,6 +115,8 @@ Some feeds to start with:
 
 ## FAQ
 
+The full guide is built in: **Settings → Help & FAQ** ([help.html](help.html)).
+
 ### What's the bar across the bottom with "Mirevo" and "Customise Chrome"?
 
 That's Chrome's own footer. Chrome adds it to any new tab page that comes from an extension, and Mirevo can't change it. To remove it, right-click the bar and choose **Hide footer on New Tab page**.
@@ -105,7 +127,7 @@ Mirevo has no server, no analytics and no account. It only talks to the services
 
 | Permission | Why it's needed |
 |---|---|
-| `storage` | Saves your settings, focus, to-dos and links (Chrome sync storage), plus cached photos, feeds, weather and timer state (local storage). |
+| `storage` | Saves your settings, focus, to-dos and links (Chrome sync storage), plus notes, cached photos, feeds, weather and timer state (local storage). |
 | `unlimitedStorage` | Room to cache today's and tomorrow's photo without hitting Chrome's 10 MB local limit. |
 | `search` | Sends search box queries to *your* default search engine. |
 | `geolocation` | Finds your location for the weather, only if you haven't typed a town. Coordinates are rounded to about 1 km before use. |
@@ -131,12 +153,17 @@ js/feeds.js        RSS/Atom fetching, parsing, caching and the side panel
 js/newsmenu.js     News hover menu under the search box
 js/weather.js      Weather widget, 5-day and hourly forecast (Open-Meteo)
 js/places.js       Town lookup and suggestions
+help.html          Help & FAQ page (css/help.css)
+js/clocks.js       World clocks
+js/notes.js        Notes
+js/backup.js       Export, import and checking of backup files
 js/links.js        Quick links
 js/todo.js         To-do list: tabs, priorities and storage
 js/timer.js        Focus timer UI
 js/timer-core.js   Focus timer state logic (shared with background.js)
 js/settings.js     Default settings and the Settings dialog
-js/popover.js      Pop-up panel helper
+js/panels.js       On/off panels: saved state and layout
+js/popover.js      Short-lived pop-up helper
 js/sortable.js     Drag-to-reorder helper
 js/quotes.js       The quote list (add your own here)
 js/store.js        Storage wrapper (chrome.storage, or localStorage outside the extension)
@@ -163,12 +190,13 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 - [x] To-do list
 - [x] Quick links
 - [x] Focus / pomodoro timer
-- [ ] Notes, countdowns and world clocks
+- [x] Notes and world clocks
+- [x] Export / import settings
+- [x] Help / FAQ page
+- [ ] Countdowns
 - [ ] Draggable, customisable layout
 - [ ] "Unread only" news view
 - [ ] Calendar
-- [ ] Export / import settings
-- [ ] Help / FAQ page
 
 ## Credits
 

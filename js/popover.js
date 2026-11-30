@@ -1,5 +1,5 @@
-// Small pop-up panels anchored to a button. Only one is open at a time;
-// clicking outside or pressing Escape closes it.
+// Short-lived pop-ups (the focus timer and the add-a-link form): clicking outside or pressing Escape closes
+// them. Panels that stay open are in panels.js.
 const openPopovers = new Set();
 
 export function popover(trigger, panel, { onOpen } = {}) {

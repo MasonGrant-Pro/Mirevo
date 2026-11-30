@@ -2,7 +2,7 @@
 // Settings or the browser's location. Results are cached for 30 minutes.
 import { local } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
-import { popover } from './popover.js';
+import { togglePanel, isOn } from './panels.js';
 import { findPlace } from './places.js';
 
 const TTL = 30 * 60 * 1000;
@@ -135,6 +135,8 @@ function renderPanel(panel, entry) {
   const c = data.current;
   const now = describe(c.weather_code, c.is_day);
   const d = data.daily;
+  panel.classList.remove('wx-fixed');
+  panel.style.height = '';
   panel.replaceChildren(
     h('div', { class: 'wx-head' },
       h('div', {},
@@ -173,6 +175,10 @@ function renderDay(panel, entry, i) {
   const stat = (label, value) => h('div', {}, h('dt', {}, label), h('dd', {}, value));
   const rainUnit = data.daily_units?.precipitation_sum || 'mm';
 
+  // Stay the height of the 5-day view; the hours scroll inside it
+  panel.style.height = `${panel.offsetHeight}px`;
+  panel.classList.add('wx-fixed');
+
   panel.replaceChildren(
     h('div', { class: 'wx-day-head' },
       h('button', { type: 'button', class: 'icon-btn small', title: 'Back to 5 days', 'aria-label': 'Back to 5 days', onclick: () => renderPanel(panel, entry) }, svgIcon(ICONS.back)),
@@ -202,19 +208,32 @@ function renderDay(panel, entry, i) {
 
 let getSettings;
 let openSettings;
-let pop;
 let timer;
 let latest = null;
+let failed = false;
 let run = 0;
 
 export function initWeather(settingsGetter, settingsOpener) {
   getSettings = settingsGetter;
   openSettings = settingsOpener;
-  pop = popover($('#weather-btn'), $('#weather-panel'), {
-    onOpen: () => {
+  togglePanel('weather', $('#weather-btn'), $('#weather-panel'), {
+    enabled: () => getSettings().show.weather,
+    canOpen: () => {
+      if (latest) return true;
+      if (failed) openSettings('weather');
+      return false;
+    },
+    onShow: () => {
       if (latest) renderPanel($('#weather-panel'), latest);
     },
   });
+  // A forecast left open has nothing to show while the weather is unavailable, so a push sets the location
+  $('#weather-btn').addEventListener('click', (e) => {
+    if (failed && isOn('weather')) {
+      e.stopImmediatePropagation();
+      openSettings('weather');
+    }
+  }, true);
   refreshWeather();
   clearInterval(timer);
   timer = setInterval(() => refreshWeather(), TTL);
@@ -230,6 +249,7 @@ export async function refreshWeather(force = false) {
     if (mine !== run) return;
     const isNew = !latest || latest.fetched !== entry.fetched || latest.key !== entry.key;
     latest = entry;
+    failed = false;
     const c = entry.data.current;
     const now = describe(c.weather_code, c.is_day);
     btn.classList.remove('wx-error');
@@ -238,20 +258,14 @@ export async function refreshWeather(force = false) {
       h('span', { class: 'wx-top' }, svgIcon(ICONS[now.kind]), h('span', { class: 'wx-temp' }, round(c.temperature_2m))),
       h('span', { class: 'wx-loc' }, entry.place.name || ''));
     if (isNew) renderPanel($('#weather-panel'), entry);
-    btn.onclick = null;
   } catch (e) {
     if (mine !== run) return;
     latest = null;
+    failed = true;
     console.info('Weather:', e.message);
     btn.classList.add('wx-error');
     btn.title = `Weather unavailable: ${e.message}`;
     btn.replaceChildren(h('span', { class: 'wx-loc' }, 'Set weather location'));
-    pop.close();
-    $('#weather-panel').replaceChildren();
-    btn.onclick = (ev) => {
-      ev.stopImmediatePropagation();
-      pop.close();
-      openSettings('weather');
-    };
+    $('#weather-panel').replaceChildren(); // empty panels aren't drawn; a later forecast fills it again
   }
 }

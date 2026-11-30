@@ -1,5 +1,5 @@
-// News button under the search box. Hover (or click) to list your feeds; hover a feed
-// to see its top stories and when each was published.
+// News Feeds button under the search box. Hover to peek at your feeds, or click to keep it
+// open until you click away; hover a feed for its top stories and when each was published.
 import { $, h, svgIcon, ICONS, safeUrl, timeAgo } from './dom.js';
 import { loadFeeds } from './feeds.js';
 
@@ -13,7 +13,7 @@ let states = new Map(); // feed id -> { entry, loading, error }
 let activeId = null;
 let hoverTimer;
 let switchTimer;
-let pinned = false; // opened by click or keyboard: stays until dismissed
+let pinned = false; // opened by a click: stays until you click away
 let run = 0;
 
 const root = () => $('#news-menu');
@@ -69,10 +69,7 @@ function renderFeedList() {
       });
       b.addEventListener('mouseleave', () => clearTimeout(switchTimer));
       b.addEventListener('focus', () => setActive(f.id));
-      b.addEventListener('click', () => {
-        pinned = true;
-        setActive(f.id);
-      });
+      b.addEventListener('click', () => setActive(f.id));
       return b;
     }),
     feeds.length ? '' : h('p', { class: 'status' }, 'No feeds yet. Add some in Settings.'),
@@ -86,12 +83,7 @@ function renderFeedList() {
   );
 }
 
-function open() {
-  if (isOpen()) return;
-  $('#news-flyout').hidden = false;
-  $('#news-menu-btn').setAttribute('aria-expanded', 'true');
-  renderFeedList();
-  setActive(null);
+function load() {
   const mine = ++run;
   loadFeeds(getSettings().feeds, (f, state) => {
     if (mine !== run) return;
@@ -100,46 +92,58 @@ function open() {
   });
 }
 
+function open() {
+  if (isOpen()) return;
+  $('#news-flyout').hidden = false;
+  $('#news-menu-btn').setAttribute('aria-expanded', 'true');
+  renderFeedList();
+  setActive(null);
+  load();
+}
+
 function close() {
   clearTimeout(hoverTimer);
   clearTimeout(switchTimer);
-  pinned = false;
   activeId = null;
+  pinned = false;
   $('#news-flyout').hidden = true;
   $('#news-menu-btn').setAttribute('aria-expanded', 'false');
 }
 
-// Called when settings change (feeds added, renamed, removed, or the widget hidden)
+// Called when feeds are added, renamed, removed or reordered
 export function resetNewsMenu() {
   states = new Map();
-  close();
+  if (isOpen()) close();
 }
 
 export function initNewsMenu(settingsGetter, openSidePanel) {
   getSettings = settingsGetter;
   showPanel = openSidePanel;
 
+  $('#news-menu-btn').addEventListener('click', () => {
+    clearTimeout(hoverTimer);
+    if (isOpen() && pinned) return close();
+    open();
+    pinned = true;
+  });
+
+  // Hovering peeks at the menu; a click keeps it until you click away
   root().addEventListener('mouseenter', () => {
     clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(open, OPEN_DELAY);
+    if (isOpen()) load(); // refreshes anything stale in a tab that's been open a while
+    else hoverTimer = setTimeout(open, OPEN_DELAY);
   });
   root().addEventListener('mouseleave', () => {
     clearTimeout(hoverTimer);
+    clearTimeout(switchTimer);
     if (!pinned) hoverTimer = setTimeout(close, CLOSE_DELAY);
-  });
-  $('#news-menu-btn').addEventListener('click', () => {
-    clearTimeout(hoverTimer);
-    if (isOpen() && pinned) close();
-    else {
-      open();
-      pinned = true;
-    }
   });
   document.addEventListener('click', (e) => {
     if (isOpen() && !e.composedPath().includes(root())) close();
   });
   root().addEventListener('focusout', (e) => {
-    if (e.relatedTarget && !root().contains(e.relatedTarget)) close();
+    if (!e.relatedTarget || root().contains(e.relatedTarget)) return;
+    close();
   });
   document.addEventListener('keydown', (e) => {
     if (!isOpen()) return;

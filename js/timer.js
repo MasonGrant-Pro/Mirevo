@@ -8,7 +8,6 @@ import { ALARM, MODE_LABEL, initialTimer, durationMs, completeTimer, sessionsTod
 let state = initialTimer();
 let getSettings;
 let lastCompletedAt = null;
-let pop;
 
 const durations = () => getSettings().timer;
 
@@ -123,9 +122,9 @@ export async function initTimer(settingsGetter) {
   if (timer) state = { ...initialTimer(), ...timer };
   lastCompletedAt = state.completedAt;
 
-  pop = popover($('#toggle-timer'), $('#timer-panel'));
+  const pop = popover($('#toggle-timer'), $('#timer-panel'));
   $('#timer-pill').addEventListener('click', (e) => {
-    e.stopPropagation();
+    e.stopPropagation(); // or it would count as clicking away
     pop.open();
   });
   $('#timer-start').addEventListener('click', startPause);

@@ -6,7 +6,7 @@
 //   todo:<id>     { id, list, text, done, priority, created, order }
 import { sync, local, onSyncChange } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
-import { popover } from './popover.js';
+import { togglePanel } from './panels.js';
 import { makeSortable } from './sortable.js';
 
 const PREFIX = 'todo:';
@@ -408,7 +408,12 @@ export async function initTodo(settingsGetter) {
   activeList = todoTab;
   render();
 
-  popover($('#toggle-todo'), $('#todo-panel'), { onOpen: () => $('#todo-input').focus() });
+  togglePanel('todo', $('#toggle-todo'), $('#todo-panel'), {
+    enabled: () => getSettings().show.todo,
+    onShow: (byUser) => {
+      if (byUser) $('#todo-input').focus();
+    },
+  });
 
   $('#todo-input').addEventListener('keydown', (e) => {
     const text = e.target.value.trim();

@@ -22,6 +22,7 @@ export async function searchPlaces(name, count = 10, signal) {
     countryCode: r.country_code || '',
     lat: r.latitude,
     lon: r.longitude,
+    tz: r.timezone || '',
   }));
 }
 
@@ -50,7 +51,8 @@ export async function findPlace(text) {
 }
 
 // Attaches a keyboard-friendly suggestion list to a text input.
-export function attachPlaceSuggest(input, list, onPick) {
+// detail(place) is the dimmer text on the right of each suggestion.
+export function attachPlaceSuggest(input, list, onPick, detail = (p) => [...new Set([p.admin1, p.country].filter(Boolean))].join(', ')) {
   let results = [];
   let active = -1;
   let timer;
@@ -105,9 +107,8 @@ export function attachPlaceSuggest(input, list, onPick) {
       results = found;
       list.replaceChildren(
         ...found.map((p, i) => {
-          const detail = [...new Set([p.admin1, p.country].filter(Boolean))].join(', ');
-          const li = h('li', { id: `place-option-${i}`, role: 'option', 'aria-selected': 'false' },
-            h('span', {}, p.name), h('span', { class: 'suggest-detail' }, detail));
+          const li = h('li', { id: `${list.id}-${i}`, role: 'option', 'aria-selected': 'false' },
+            h('span', {}, p.name), h('span', { class: 'suggest-detail' }, detail(p)));
           li.addEventListener('mousedown', (e) => {
             e.preventDefault(); // keep focus in the box
             pick(i);
@@ -119,6 +120,7 @@ export function attachPlaceSuggest(input, list, onPick) {
       list.hidden = false;
       input.setAttribute('aria-expanded', 'true');
       highlight(0);
+      list.scrollIntoView({ block: 'nearest' });
     } catch (e) {
       if (e.name !== 'AbortError') message("Couldn't look up places just now");
     }
