@@ -175,7 +175,7 @@ function setNewsOpen(open, remember = true) {
 async function initNews() {
   $('#close-news').addEventListener('click', () => setNewsOpen(false));
   $('#refresh-news').addEventListener('click', () => refreshNews(true));
-  const { newsOpen = true } = await local.get('newsOpen');
+  const { newsOpen = false } = await local.get('newsOpen');
   setNewsOpen(newsOpen, false);
 }
 
@@ -205,7 +205,7 @@ function onSettingsChanged(next, changed) {
   renderQuote();
   if (changed.has('show')) {
     renderFocus();
-    if (settings.show.news) local.get('newsOpen').then(({ newsOpen = true }) => setNewsOpen(newsOpen, false));
+    if (settings.show.news) local.get('newsOpen').then(({ newsOpen = false }) => setNewsOpen(newsOpen, false));
   }
   if (changed.has('feeds') || changed.has('feedItems')) {
     newsLoaded = false;
