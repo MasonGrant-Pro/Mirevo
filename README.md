@@ -4,6 +4,14 @@
 
 Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one thing to focus on today, your to-dos, a focus timer, the weather and the top stories from the sites you follow. No account, no subscription, no tracking. Everything is stored in your own browser.
 
+![Mirevo's new tab page: a mountain photo with the time, world clocks, a greeting and today's focus](docs/screenshots/home.webp)
+
+| News feeds | Notes, weather and to-dos |
+|:---:|:---:|
+| ![News menu open, listing feeds and the top stories from one of them](docs/screenshots/news.webp) | ![Notes, the 5-day forecast and a to-do list open around the clock](docs/screenshots/panels.webp) |
+
+<p align="center"><img src="docs/screenshots/timer.webp" width="60%" alt="The focus timer counting down, with the time left shown at the top of the page"><br><sub>Focus timer. Screenshots show sample tasks, notes and stories. Photos from <a href="https://unsplash.com/">Unsplash</a>, credited in each shot.</sub></p>
+
 ---
 
 ## Features
@@ -147,6 +155,7 @@ manifest.json      Extension config (Manifest V3)
 newtab.html        The new tab page
 background.js      Service worker: finishes the focus timer and sends notifications
 icons/             Extension icons
+docs/screenshots/  Images for this README
 css/newtab.css     All styles
 js/main.js         Start-up and wiring: clock, greeting, focus, quote, search, news panel
 js/photo.js        Background photo fetching, caching and prefetching
