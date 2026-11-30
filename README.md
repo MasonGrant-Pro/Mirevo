@@ -20,8 +20,7 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine.
-- **Settings sync:** your name, focus, to-dos, links and settings follow your Chrome profile across machines.
-- **Backup:** export everything to one file and import it on another computer.
+- **Backup:** export everything to one file and import it on another computer. Each computer keeps its own data.
 - **Help & FAQ:** a built-in guide, linked from the top of Settings.
 - **Panels that stay put:** Notes, Weather and To-do are on/off buttons. What you leave open stays open in other tabs and new ones.
 - **Links your way:** quick links and stories open in a new tab, or the same one if you prefer.
@@ -67,7 +66,7 @@ Or start typing a town in **Settings → Weather** and pick it from the suggesti
 
 ### To-do list
 
-Tasks sync through your Chrome profile, up to Chrome's limits: about 500 tasks in total. If Chrome refuses a save, Mirevo tells you and puts the list back as it was. Click **Clear done** now and then to free up space.
+Chrome's storage limits allow about 500 tasks in total. If Chrome refuses a save, Mirevo tells you and puts the list back as it was. Click **Clear done** now and then to free up space.
 
 ### Quick links
 
@@ -85,9 +84,11 @@ In **Settings → World clocks**, start typing a city and pick it from the list.
 
 ### Notes
 
-Click **Notes** in the top-left corner, under News Feeds. Notes are kept on the computer you write them on and don't sync, because Chrome's sync storage is too small for them. Use a backup to move them.
+Click **Notes** in the top-left corner, under News Feeds. Like everything else in Mirevo, notes stay on the computer you write them on. Use a backup to copy them to another.
 
 ### Backup
+
+Each computer keeps its own data, so don't rely on Chrome sync to copy it for you. Use a backup instead.
 
 **Settings → Backup → Export** saves your settings, feeds, clocks, links, focus, tasks and notes to one JSON file. Your Unsplash key is left out. The file isn't encrypted, so keep it private.
 
@@ -127,7 +128,7 @@ Mirevo has no server, no analytics and no account. It only talks to the services
 
 | Permission | Why it's needed |
 |---|---|
-| `storage` | Saves your settings, focus, to-dos and links (Chrome sync storage), plus notes, cached photos, feeds, weather and timer state (local storage). |
+| `storage` | Saves your settings, focus, to-dos and links (in Chrome's sync storage area), plus notes, cached photos, feeds, weather and timer state (local storage). |
 | `unlimitedStorage` | Room to cache today's and tomorrow's photo without hitting Chrome's 10 MB local limit. |
 | `search` | Sends search box queries to *your* default search engine. |
 | `geolocation` | Finds your location for the weather, only if you haven't typed a town. Coordinates are rounded to about 1 km before use. |
