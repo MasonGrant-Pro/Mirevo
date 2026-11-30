@@ -1,5 +1,37 @@
 # To do
 
+## How changes are released
+
+- `main` is the public, working copy. `dev` is where new work happens.
+- On this Mac, `Momentum Replica` stays on `main` (the copy used every day) and `Mirevo-dev` is on `dev`.
+
+Before merging `dev` into `main`:
+
+- [ ] All automated checks pass in a fresh Chrome profile
+- [ ] Existing data still loads: update a profile that has notes, tasks and settings from the current `main`
+- [ ] Export and Import still work, including a backup made by the current `main`
+- [ ] Tried by hand in a separate Chrome profile
+- [ ] README and Help match the new behaviour, and the version number in `manifest.json` is raised
+
+Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, and update the other laptops.
+
+## Feedback from daily use
+
+### Notes (added 1 Dec 2026)
+
+- [ ] **Reorder:** drag and drop notes in the left-hand list.
+  - The list is currently sorted by last edited. Once it's in your own order, editing a note shouldn't move it.
+  - New notes go at the top, under any pinned ones.
+- [ ] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
+  - Several notes can be pinned, and pinned notes can be reordered among themselves.
+  - Pinned notes show a small pin in the list.
+- [ ] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
+- [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
+- [ ] While building:
+  - Backups must include the order and pins. Import currently keeps only each note's text and dates.
+  - Order and pin changes must reach other open tabs. Currently a change is ignored unless the note's edited time is newer.
+  - Open Notes panels must still keep clear of the others when the width changes.
+
 ## Sync between computers (optional)
 
 Each computer keeps its own data, and Export and Import copies it across. To try real syncing:
