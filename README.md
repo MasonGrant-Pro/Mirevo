@@ -12,10 +12,10 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **Clock and greeting:** "Good morning, Alex." 12- or 24-hour.
 - **Daily focus:** write down the one thing that matters today, then tick it off. It resets every morning.
 - **Focus timer:** Pomodoro-style focus and break sessions (25/5/15 minutes by default; every fourth break is a long one). The countdown shows at the top of the page and in the tab title, stays in step across all tabs, and sends a desktop notification when time's up, even if no Mirevo tab is open.
-- **To-do list:** a pop-up list with a count badge. Add with Enter, double-click to edit, drag to reorder, clear finished items in one click.
-- **Weather:** current conditions in the corner, and a 5-day forecast with rain chance when you click. Uses your location, or a town you choose.
+- **To-do list:** tasks split into tabs (Personal and Work to start with; add, rename, reorder or delete them, up to five). Each task has a high, medium or low priority. Click a task's name to edit it (pencil), move it to another tab, change its priority and see when it was added. Sort by priority or drag into your own order. Priorities can be switched off.
+- **Weather:** current conditions in the corner, and a 5-day forecast with rain chance when you click. Click a day for the hour-by-hour view, with a link to the full forecast. Uses your location, or a town you choose.
 - **Quick links:** a row of your favourite sites, with icons, next to the search box. Drag to reorder.
-- **News panel:** the top stories from any RSS or Atom feed, one card per source. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
+- **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine.
 - **Settings sync:** your name, focus, to-dos, links and settings follow your Chrome profile across machines.
@@ -57,7 +57,11 @@ To get an Unsplash key, go to [unsplash.com/developers](https://unsplash.com/dev
 
 By default Mirevo uses your current location, so Chrome may ask permission the first time. On a Mac, Chrome also needs Location Services turned on (**System Settings → Privacy & Security → Location Services → Google Chrome**).
 
-Or type a town in **Settings → Weather**, e.g. `Brighton, UK` or `Portland, Oregon`, and no location access is needed. You can also choose °C or °F there. Forecasts come from [Open-Meteo](https://open-meteo.com/), which is free and needs no key. They're cached for 30 minutes.
+Or start typing a town in **Settings → Weather** and pick it from the suggestions, and no location access is needed. Add a comma to narrow the matches, e.g. `Portland, Oregon`. You can also choose °C or °F there. Forecasts come from [Open-Meteo](https://open-meteo.com/), which is free and needs no key. They're cached for 30 minutes. The full-forecast link opens BBC Weather for UK towns picked from the suggestions, and [Yr](https://www.yr.no/) otherwise.
+
+### To-do list
+
+Tasks sync through your Chrome profile, up to Chrome's limits: about 500 tasks in total. If Chrome refuses a save, Mirevo tells you and puts the list back as it was. Click **Clear done** now and then to free up space.
 
 ### Quick links
 
@@ -71,7 +75,7 @@ When a session ends you'll hear a chime (in the tab you're looking at) and get a
 
 ### News feeds
 
-Paste any RSS or Atom feed URL into **Settings → News feeds**. Mirevo checks the feed before adding it and uses the feed's own title, which you can rename.
+Paste any RSS or Atom feed URL into **Settings → News Feeds**. Mirevo checks the feed before adding it and uses the feed's own title, which you can rename.
 
 Some feeds to start with:
 
@@ -88,6 +92,12 @@ Some feeds to start with:
 | Monevator (personal finance) | `https://monevator.com/feed/` |
 
 **Finding a site's feed:** many sites link one in their footer, or at `/feed`, `/rss` or `/rss.xml`. For sites with no feed, services like [RSSHub](https://docs.rsshub.app/) or [rss.app](https://rss.app/) can generate one.
+
+## FAQ
+
+### What's the bar across the bottom with "Mirevo" and "Customise Chrome"?
+
+That's Chrome's own footer. Chrome adds it to any new tab page that comes from an extension, and Mirevo can't change it. To remove it, right-click the bar and choose **Hide footer on New Tab page**.
 
 ## Privacy and permissions
 
@@ -117,10 +127,12 @@ icons/             Extension icons
 css/newtab.css     All styles
 js/main.js         Start-up and wiring: clock, greeting, focus, quote, search, news panel
 js/photo.js        Background photo fetching, caching and prefetching
-js/feeds.js        RSS/Atom fetching, parsing and the News panel
-js/weather.js      Weather widget and forecast (Open-Meteo)
+js/feeds.js        RSS/Atom fetching, parsing, caching and the side panel
+js/newsmenu.js     News hover menu under the search box
+js/weather.js      Weather widget, 5-day and hourly forecast (Open-Meteo)
+js/places.js       Town lookup and suggestions
 js/links.js        Quick links
-js/todo.js         To-do list
+js/todo.js         To-do list: tabs, priorities and storage
 js/timer.js        Focus timer UI
 js/timer-core.js   Focus timer state logic (shared with background.js)
 js/settings.js     Default settings and the Settings dialog
@@ -156,6 +168,7 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 - [ ] "Unread only" news view
 - [ ] Calendar
 - [ ] Export / import settings
+- [ ] Help / FAQ page
 
 ## Credits
 

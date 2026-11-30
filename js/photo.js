@@ -72,7 +72,7 @@ function prefetch(s) {
   if (prefetching) return prefetching;
   prefetching = fetchPhoto(s)
     .then((nextPhoto) => local.set({ nextPhoto }))
-    .catch((e) => console.warn('Photo prefetch failed:', e.message))
+    .catch((e) => console.info('Photo prefetch failed:', e.message))
     .finally(() => (prefetching = null));
   return prefetching;
 }
@@ -98,7 +98,7 @@ export async function initPhoto(s, show) {
       await local.set({ photo });
       show(photo);
     } catch (e) {
-      console.warn('Photo fetch failed:', e.message);
+      console.info('Photo fetch failed:', e.message);
       return { error: e.message };
     }
   }

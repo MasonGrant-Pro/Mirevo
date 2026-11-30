@@ -6,7 +6,8 @@ import { renderNews } from './feeds.js';
 import { QUOTES, quoteIndexForToday } from './quotes.js';
 import { initWeather, refreshWeather } from './weather.js';
 import { initLinks } from './links.js';
-import { initTodo } from './todo.js';
+import { initTodo, renderTodo } from './todo.js';
+import { initNewsMenu, resetNewsMenu } from './newsmenu.js';
 import { initTimer, renderTimer } from './timer.js';
 
 let settings;
@@ -137,7 +138,7 @@ async function newPhoto(opts) {
   try {
     await changePhoto(settings, showPhoto, opts);
   } catch (e) {
-    console.warn('Photo change failed:', e.message);
+    console.info('Photo change failed:', e.message);
     btn.title = `Couldn't load a photo (${e.message})`;
   } finally {
     btn.classList.remove('busy');
@@ -163,13 +164,11 @@ function setNewsOpen(open, remember = true) {
   open = open && settings.show.news;
   $('#news').hidden = !open;
   document.body.classList.toggle('news-open', open);
-  $('#toggle-news').setAttribute('aria-pressed', String(open));
   if (open && !newsLoaded) refreshNews();
   if (remember) local.set({ newsOpen: open });
 }
 
 async function initNews() {
-  $('#toggle-news').addEventListener('click', () => setNewsOpen($('#news').hidden));
   $('#close-news').addEventListener('click', () => setNewsOpen(false));
   $('#refresh-news').addEventListener('click', () => refreshNews(true));
   const { newsOpen = true } = await local.get('newsOpen');
@@ -183,7 +182,7 @@ function applyVisibility() {
   $('#search').hidden = !show.search;
   $('#links').hidden = !show.links;
   $('#weather').hidden = !show.weather;
-  $('#toggle-news').hidden = !show.news;
+  $('#news-menu').hidden = !show.news;
   $('#toggle-todo').hidden = !show.todo;
   $('#toggle-timer').hidden = !show.timer;
   if (!show.news) setNewsOpen(false, false);
@@ -203,6 +202,7 @@ function onSettingsChanged(next, changed) {
   }
   if (changed.has('feeds') || changed.has('feedItems')) {
     newsLoaded = false;
+    resetNewsMenu();
     if (!$('#news').hidden) refreshNews();
   }
   if (['photoSource', 'unsplashKey', 'unsplashQuery'].some((k) => changed.has(k))) {
@@ -212,6 +212,7 @@ function onSettingsChanged(next, changed) {
     refreshWeather(changed.has('weatherLocation') || changed.has('weatherUnits'));
   }
   renderTimer();
+  renderTodo();
 }
 
 /* ---------- Start ---------- */
@@ -236,8 +237,9 @@ async function start() {
 
   initPhoto(settings, showPhoto);
   initNews();
+  initNewsMenu(() => settings, () => setNewsOpen(true));
   initLinks();
-  initTodo();
+  initTodo(() => settings);
   initTimer(() => settings);
   initWeather(() => settings, (section) => settingsUI.open(section));
 

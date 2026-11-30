@@ -3,6 +3,7 @@
 import { local } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { popover } from './popover.js';
+import { findPlace } from './places.js';
 
 const TTL = 30 * 60 * 1000;
 
@@ -32,29 +33,6 @@ function windUnit() {
   return /^en-(GB|US)/.test(navigator.language) ? 'mph' : 'kmh';
 }
 
-// "Brighton" or "Brighton, UK" / "Portland, Oregon"
-async function geocode(query) {
-  const [name, ...rest] = query.split(',').map((s) => s.trim());
-  const hint = rest.join(' ').toLowerCase();
-  const u = new URL('https://geocoding-api.open-meteo.com/v1/search');
-  u.searchParams.set('name', name);
-  u.searchParams.set('count', '10');
-  u.searchParams.set('language', 'en');
-  const res = await fetch(u);
-  if (!res.ok) throw new Error(`location lookup failed (${res.status})`);
-  const { results = [] } = await res.json();
-  const aliases = { uk: 'gb', 'united kingdom': 'gb', england: 'gb', usa: 'us', 'united states': 'us' };
-  const match = hint
-    ? results.find((r) =>
-        [r.country, r.country_code, r.admin1, r.admin2]
-          .filter(Boolean)
-          .some((v) => v.toLowerCase() === hint || v.toLowerCase() === aliases[hint]))
-    : results[0];
-  const place = match || results[0];
-  if (!place) throw new Error(`couldn't find "${query}"`);
-  return { lat: place.latitude, lon: place.longitude, name: place.name };
-}
-
 function geolocate() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('location unavailable'));
@@ -81,7 +59,8 @@ async function fetchForecast({ lat, lon }, units) {
   u.searchParams.set('latitude', lat);
   u.searchParams.set('longitude', lon);
   u.searchParams.set('current', 'temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,relative_humidity_2m');
-  u.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max');
+  u.searchParams.set('hourly', 'temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day');
+  u.searchParams.set('daily', 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max,wind_gusts_10m_max');
   u.searchParams.set('timezone', 'auto');
   u.searchParams.set('forecast_days', '5');
   u.searchParams.set('temperature_unit', units === 'f' ? 'fahrenheit' : 'celsius');
@@ -92,17 +71,21 @@ async function fetchForecast({ lat, lon }, units) {
 }
 
 async function getWeather(s, force) {
-  const key = `${s.weatherLocation.trim().toLowerCase() || 'auto'}|${s.weatherUnits}|${windUnit()}`;
+  const typed = s.weatherLocation.trim();
+  const picked = typed ? s.weatherPlace : null; // exact place chosen from the suggestions
+  const where = picked ? `${picked.lat},${picked.lon}` : typed.toLowerCase() || 'auto';
+  const key = `v2|${where}|${s.weatherUnits}|${windUnit()}`;
   const { weatherCache } = await local.get('weatherCache');
-  if (!force && weatherCache?.key === key && Date.now() - weatherCache.fetched < TTL) return weatherCache;
+  const cached = weatherCache?.key === key ? weatherCache : null;
+  if (!force && cached && Date.now() - cached.fetched < TTL) return cached;
 
   let place;
-  if (s.weatherLocation.trim()) {
-    place = weatherCache?.key === key ? weatherCache.place : await geocode(s.weatherLocation);
-  } else {
+  if (picked) place = picked;
+  else if (typed) place = cached ? cached.place : await findPlace(typed);
+  else {
     const coords = await geolocate();
-    const same = weatherCache?.key === key && weatherCache.place.lat === coords.lat && weatherCache.place.lon === coords.lon;
-    place = same ? weatherCache.place : { ...coords, name: await placeName(coords.lat, coords.lon) };
+    const same = cached && cached.place.lat === coords.lat && cached.place.lon === coords.lon;
+    place = same ? cached.place : { ...coords, name: await placeName(coords.lat, coords.lon) };
   }
   const data = await fetchForecast(place, s.weatherUnits);
   const entry = { key, fetched: Date.now(), place, data };
@@ -113,17 +96,45 @@ async function getWeather(s, force) {
 /* ---------- UI ---------- */
 
 const round = (n) => `${Math.round(n)}°`;
+const percent = (n) => (n == null ? '–' : `${n}%`);
+const clock = (iso) => iso.slice(11, 16);
 
-function dayName(iso, i) {
-  if (i === 0) return 'Today';
-  return new Date(`${iso}T12:00`).toLocaleDateString(undefined, { weekday: 'short' });
+// "Today, 30 Nov" / "Tue, 01 Dec"
+function dayLabel(iso, i) {
+  const d = new Date(`${iso}T12:00`);
+  const name = i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' });
+  const month = d.toLocaleDateString(undefined, { month: 'short' });
+  return `${name}, ${String(d.getDate()).padStart(2, '0')} ${month}`;
 }
 
-function renderPanel(panel, { place, data }) {
+function windText(data, value) {
+  return `${Math.round(value)} ${(data.current_units?.wind_speed_10m || '').replace('mp/h', 'mph')}`;
+}
+
+// BBC Weather uses the same place ids as our town lookup; elsewhere use Yr, which takes coordinates.
+function fullForecast(place, dayIndex) {
+  if (place.id && place.countryCode === 'GB') {
+    return { name: 'BBC Weather', url: `https://www.bbc.co.uk/weather/${place.id}/day${dayIndex}` };
+  }
+  return { name: 'Yr', url: `https://www.yr.no/en/forecast/daily-table/${place.lat},${place.lon}` };
+}
+
+// The current hour where the forecast is for, e.g. "2026-11-30T14"
+function hourThere(data) {
+  return new Date(Date.now() + data.utc_offset_seconds * 1000).toISOString().slice(0, 13);
+}
+
+// Column headings; those from index "end" onwards are right-aligned like their values
+function columns(kind, labels, end) {
+  return h('div', { class: `wx-cols ${kind}` }, labels.map((label, i) =>
+    h('span', { class: i >= end ? 'end' : '', title: label === 'Precip' ? 'Chance of rain, sleet or snow' : undefined }, label)));
+}
+
+function renderPanel(panel, entry) {
+  const { place, data } = entry;
   const c = data.current;
   const now = describe(c.weather_code, c.is_day);
   const d = data.daily;
-  const windLabel = data.current_units?.wind_speed_10m || '';
   panel.replaceChildren(
     h('div', { class: 'wx-head' },
       h('div', {},
@@ -132,17 +143,60 @@ function renderPanel(panel, { place, data }) {
       h('div', { class: 'wx-now' }, svgIcon(ICONS[now.kind]), round(c.temperature_2m))),
     h('div', { class: 'wx-stats' },
       h('span', {}, `Feels like ${round(c.apparent_temperature)}`),
-      h('span', {}, `Wind ${Math.round(c.wind_speed_10m)} ${windLabel.replace('mp/h', 'mph')}`),
+      h('span', {}, `Wind ${windText(data, c.wind_speed_10m)}`),
       h('span', {}, `Humidity ${c.relative_humidity_2m}%`)),
+    columns('week', ['Day', '', 'Precip', 'High', 'Low'], 2),
     h('ol', { class: 'wx-days' },
       d.time.map((iso, i) =>
         h('li', {},
-          h('span', { class: 'wx-day' }, dayName(iso, i)),
-          h('span', { class: 'wx-icon', title: describe(d.weather_code[i]).label }, svgIcon(ICONS[describe(d.weather_code[i]).kind])),
-          h('span', { class: 'wx-rain' }, d.precipitation_probability_max?.[i] ? `${d.precipitation_probability_max[i]}%` : ''),
-          h('span', { class: 'wx-hi' }, round(d.temperature_2m_max[i])),
-          h('span', { class: 'wx-lo' }, round(d.temperature_2m_min[i]))))),
+          h('button', { type: 'button', class: 'wx-day-btn', title: 'Hour by hour', onclick: () => renderDay(panel, entry, i) },
+            h('span', { class: 'wx-day' }, dayLabel(iso, i)),
+            h('span', { class: 'wx-icon', title: describe(d.weather_code[i]).label }, svgIcon(ICONS[describe(d.weather_code[i]).kind])),
+            h('span', { class: 'wx-rain', title: 'Chance of rain, sleet or snow' }, percent(d.precipitation_probability_max?.[i])),
+            h('span', { class: 'wx-hi' }, round(d.temperature_2m_max[i])),
+            h('span', { class: 'wx-lo' }, round(d.temperature_2m_min[i])))))),
     h('a', { class: 'wx-credit', href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener' }, 'Weather data by Open-Meteo')
+  );
+}
+
+// Hour-by-hour view for one day
+function renderDay(panel, entry, i) {
+  const { place, data } = entry;
+  const d = data.daily;
+  const hr = data.hourly;
+  const day = d.time[i];
+  const from = hourThere(data);
+  const hours = hr.time
+    .map((iso, k) => ({ iso, k }))
+    .filter(({ iso }) => iso.startsWith(day) && iso.slice(0, 13) >= from);
+  const link = fullForecast(place, i);
+  const stat = (label, value) => h('div', {}, h('dt', {}, label), h('dd', {}, value));
+  const rainUnit = data.daily_units?.precipitation_sum || 'mm';
+
+  panel.replaceChildren(
+    h('div', { class: 'wx-day-head' },
+      h('button', { type: 'button', class: 'icon-btn small', title: 'Back to 5 days', 'aria-label': 'Back to 5 days', onclick: () => renderPanel(panel, entry) }, svgIcon(ICONS.back)),
+      h('div', {},
+        h('div', { class: 'wx-place' }, dayLabel(day, i)),
+        h('div', { class: 'wx-desc' }, `${describe(d.weather_code[i]).label}, ${round(d.temperature_2m_max[i])} / ${round(d.temperature_2m_min[i])}`))),
+    h('dl', { class: 'wx-detail' },
+      stat('Sunrise', clock(d.sunrise[i])),
+      stat('Sunset', clock(d.sunset[i])),
+      stat('Total precip', `${d.precipitation_sum[i] ?? 0} ${rainUnit}`),
+      stat('Max gusts', windText(data, d.wind_gusts_10m_max[i])),
+      stat('Max UV', String(Math.round(d.uv_index_max[i] ?? 0)))),
+    columns('hour', ['Time', '', 'Temp', 'Precip', 'Wind'], 2),
+    h('ol', { class: 'wx-hours', tabindex: '0', 'aria-label': 'Hour by hour' },
+      hours.map(({ iso, k }) => {
+        const w = describe(hr.weather_code[k], hr.is_day[k]);
+        return h('li', {},
+          h('span', {}, clock(iso)),
+          h('span', { class: 'wx-icon', title: w.label }, svgIcon(ICONS[w.kind])),
+          h('span', { class: 'wx-hi' }, round(hr.temperature_2m[k])),
+          h('span', { class: 'wx-rain', title: 'Chance of rain, sleet or snow' }, percent(hr.precipitation_probability?.[k])),
+          h('span', { class: 'wx-lo', title: 'Wind' }, windText(data, hr.wind_speed_10m[k])));
+      })),
+    h('a', { class: 'wx-full', href: link.url, target: '_blank', rel: 'noopener' }, `Full forecast on ${link.name}`)
   );
 }
 
@@ -150,11 +204,17 @@ let getSettings;
 let openSettings;
 let pop;
 let timer;
+let latest = null;
+let run = 0;
 
 export function initWeather(settingsGetter, settingsOpener) {
   getSettings = settingsGetter;
   openSettings = settingsOpener;
-  pop = popover($('#weather-btn'), $('#weather-panel'));
+  pop = popover($('#weather-btn'), $('#weather-panel'), {
+    onOpen: () => {
+      if (latest) renderPanel($('#weather-panel'), latest);
+    },
+  });
   refreshWeather();
   clearInterval(timer);
   timer = setInterval(() => refreshWeather(), TTL);
@@ -164,8 +224,12 @@ export async function refreshWeather(force = false) {
   const s = getSettings();
   const btn = $('#weather-btn');
   if (!s.show.weather) return;
+  const mine = ++run; // ignore a slow reply for a location that has since changed
   try {
     const entry = await getWeather(s, force);
+    if (mine !== run) return;
+    const isNew = !latest || latest.fetched !== entry.fetched || latest.key !== entry.key;
+    latest = entry;
     const c = entry.data.current;
     const now = describe(c.weather_code, c.is_day);
     btn.classList.remove('wx-error');
@@ -173,10 +237,12 @@ export async function refreshWeather(force = false) {
     btn.replaceChildren(
       h('span', { class: 'wx-top' }, svgIcon(ICONS[now.kind]), h('span', { class: 'wx-temp' }, round(c.temperature_2m))),
       h('span', { class: 'wx-loc' }, entry.place.name || ''));
-    renderPanel($('#weather-panel'), entry);
+    if (isNew) renderPanel($('#weather-panel'), entry);
     btn.onclick = null;
   } catch (e) {
-    console.warn('Weather:', e.message);
+    if (mine !== run) return;
+    latest = null;
+    console.info('Weather:', e.message);
     btn.classList.add('wx-error');
     btn.title = `Weather unavailable: ${e.message}`;
     btn.replaceChildren(h('span', { class: 'wx-loc' }, 'Set weather location'));

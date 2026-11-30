@@ -108,10 +108,59 @@ function feedCard(feed) {
   };
 }
 
-export async function renderNews(container, settings, { force = false } = {}) {
-  const { feedCache = {} } = await local.get('feedCache');
-  const cards = new Map();
+/* ---------- Loading & caching (shared by the side panel and the News menu) ---------- */
 
+let cache = null; // { url: { fetched, link, items } }
+const inFlight = new Map(); // url -> promise, so two widgets never fetch the same feed twice
+
+async function getCache() {
+  if (!cache) {
+    const { feedCache = {} } = await local.get('feedCache');
+    cache ||= feedCache;
+  }
+  return cache;
+}
+
+function refreshFeed(url) {
+  if (!inFlight.has(url)) {
+    inFlight.set(url, (async () => {
+      const feed = await fetchFeed(url);
+      cache[url] = { fetched: Date.now(), link: feed.link, items: feed.items.slice(0, 30) };
+      return cache[url];
+    })().finally(() => inFlight.delete(url)));
+  }
+  return inFlight.get(url);
+}
+
+// Calls onUpdate(feed, { entry, loading, error }) straight away with anything cached,
+// then again when a stale feed has been refreshed (or failed to).
+export async function loadFeeds(feeds, onUpdate, { force = false } = {}) {
+  await getCache();
+  let changed = false;
+  await Promise.all(
+    feeds.map(async (f) => {
+      const cached = cache[f.url];
+      const stale = force || !cached || Date.now() - cached.fetched >= REFRESH_AFTER;
+      onUpdate(f, { entry: cached, loading: stale, error: null });
+      if (!stale) return;
+      try {
+        const entry = await refreshFeed(f.url);
+        changed = true;
+        onUpdate(f, { entry, loading: false, error: null });
+      } catch (e) {
+        onUpdate(f, { entry: cached, loading: false, error: e.message });
+      }
+    })
+  );
+  if (changed) {
+    const inUse = new Set(feeds.map((f) => f.url));
+    for (const url of Object.keys(cache)) if (!inUse.has(url)) delete cache[url];
+    await local.set({ feedCache: cache });
+  }
+}
+
+export async function renderNews(container, settings, { force = false } = {}) {
+  const cards = new Map();
   container.replaceChildren(
     ...settings.feeds.map((f) => {
       const card = feedCard(f);
@@ -123,34 +172,10 @@ export async function renderNews(container, settings, { force = false } = {}) {
     container.append(h('p', { class: 'empty' }, 'No feeds yet. Add some in Settings.'));
     return;
   }
-
-  for (const f of settings.feeds) {
-    if (feedCache[f.url]) cards.get(f.id).fill(feedCache[f.url], settings.feedItems);
-  }
-
-  let changed = false;
-  await Promise.all(
-    settings.feeds.map(async (f) => {
-      const cached = feedCache[f.url];
-      if (!force && cached && Date.now() - cached.fetched < REFRESH_AFTER) return;
-      const card = cards.get(f.id);
-      card.loading(true);
-      try {
-        const feed = await fetchFeed(f.url);
-        feedCache[f.url] = { fetched: Date.now(), link: feed.link, items: feed.items.slice(0, 30) };
-        changed = true;
-        card.fill(feedCache[f.url], settings.feedItems);
-      } catch (e) {
-        card.error(cached ? `Couldn't refresh (${e.message}).` : `Couldn't load this feed (${e.message}).`, !!cached);
-      } finally {
-        card.loading(false);
-      }
-    })
-  );
-
-  if (changed) {
-    const inUse = new Set(settings.feeds.map((f) => f.url));
-    for (const url of Object.keys(feedCache)) if (!inUse.has(url)) delete feedCache[url];
-    await local.set({ feedCache });
-  }
+  await loadFeeds(settings.feeds, (f, { entry, loading, error }) => {
+    const card = cards.get(f.id);
+    card.loading(loading);
+    if (entry) card.fill(entry, settings.feedItems);
+    if (error) card.error(entry ? `Couldn't refresh (${error}).` : `Couldn't load this feed (${error}).`, !!entry);
+  }, { force });
 }

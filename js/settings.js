@@ -1,6 +1,7 @@
 import { sync } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { fetchFeed } from './feeds.js';
+import { attachPlaceSuggest, placeLabel } from './places.js';
 
 export const DEFAULT_FEEDS = [
   { id: 'bhafc', title: 'Brighton & Hove Albion', url: 'https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml' },
@@ -19,6 +20,8 @@ export const DEFAULTS = {
   unsplashKey: '',
   unsplashQuery: 'landscape, nature',
   weatherLocation: '',
+  weatherPlace: null, // exact place, when picked from the suggestions
+  todoPriority: true,
   weatherUnits: navigator.language === 'en-US' ? 'f' : 'c',
   timer: { focus: 25, short: 5, long: 15 },
   feedItems: 5,
@@ -66,6 +69,7 @@ export function initSettingsUI(getSettings, onChange) {
     el('unsplashQuery').value = s.unsplashQuery;
     el('weatherLocation').value = s.weatherLocation;
     el('weatherUnits').value = s.weatherUnits;
+    el('todoPriority').checked = s.todoPriority;
     for (const k of Object.keys(s.timer)) el(`timer.${k}`).value = s.timer[k];
     el('feedItems').value = s.feedItems;
     renderFeedEditor();
@@ -85,7 +89,10 @@ export function initSettingsUI(getSettings, onChange) {
       unsplashKey: el('unsplashKey').value.trim(),
       unsplashQuery: el('unsplashQuery').value.trim(),
       weatherLocation: el('weatherLocation').value.trim(),
+      // Editing the text by hand drops the exact place that was picked
+      weatherPlace: s.weatherPlace && placeLabel(s.weatherPlace) === el('weatherLocation').value.trim() ? s.weatherPlace : null,
       weatherUnits: el('weatherUnits').value,
+      todoPriority: el('todoPriority').checked,
       timer: {
         focus: clampInt(el('timer.focus').value, 1, 180, DEFAULTS.timer.focus),
         short: clampInt(el('timer.short').value, 1, 60, DEFAULTS.timer.short),
@@ -161,6 +168,9 @@ export function initSettingsUI(getSettings, onChange) {
     if (e.target.closest('#feed-editor, .add-feed')) return;
     toggleConditional();
     commit(readGeneral());
+  });
+  attachPlaceSuggest(el('weatherLocation'), $('#place-list'), (place) => {
+    commit({ ...readGeneral(), weatherLocation: placeLabel(place), weatherPlace: place });
   });
   $('#add-feed').addEventListener('click', addFeed);
   $('#new-feed-url').addEventListener('keydown', (e) => {

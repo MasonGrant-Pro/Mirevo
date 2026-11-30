@@ -114,7 +114,7 @@ function render() {
     pill.classList.toggle('paused', state.status === 'paused');
   }
   $('#toggle-timer').classList.toggle('active', state.status === 'running');
-  document.title = active && state.status === 'running' ? `${left} · ${MODE_LABEL[state.mode]}` : 'New Tab';
+  document.title = active && state.status === 'running' ? `${left} · ${MODE_LABEL[state.mode]}` : 'Mirevo';
 }
 
 export async function initTimer(settingsGetter) {

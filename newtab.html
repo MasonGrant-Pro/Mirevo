@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>New Tab</title>
+  <title>Mirevo</title>
   <link rel="stylesheet" href="css/newtab.css">
   <script type="module" src="js/main.js"></script>
 </head>
@@ -14,6 +14,7 @@
   <main class="app">
     <header class="top">
       <div class="top-left">
+        <div class="top-row">
         <form id="search" class="search" autocomplete="off" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input id="search-input" type="search" placeholder="Search" aria-label="Search the web">
@@ -29,6 +30,17 @@
             <input id="link-name" class="pop-input" placeholder="Name (optional)" maxlength="30">
             <button class="btn" type="submit">Add link</button>
           </form>
+        </div>
+        </div>
+        <div id="news-menu" class="news-menu">
+          <button id="news-menu-btn" class="news-menu-btn" type="button" aria-expanded="false" aria-controls="news-flyout">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>News Feeds</span>
+          </button>
+          <div id="news-flyout" class="news-flyout" hidden>
+            <div id="news-feeds" class="news-feeds"></div>
+            <div id="news-stories" class="news-stories" hidden></div>
+          </div>
         </div>
       </div>
 
@@ -70,10 +82,16 @@
         </div>
 
         <div id="todo-panel" class="popover pop-above todo-panel" hidden>
-          <div class="pop-head">
-            <h2 class="pop-title">To-do</h2>
+          <div class="todo-tabbar">
+            <div id="todo-tabs" class="todo-tabs" aria-label="To-do tabs"></div>
+            <div id="todo-tab-tools" class="todo-tab-tools"></div>
+          </div>
+          <div id="todo-confirm" class="todo-confirm" role="alert" hidden></div>
+          <div id="todo-tools" class="pop-head">
+            <button id="todo-sort" class="text-btn toggle" type="button" aria-pressed="false">Sort by priority</button>
             <button id="todo-clear-done" class="text-btn" type="button" hidden>Clear done</button>
           </div>
+          <p id="todo-error" class="hint error" role="alert" hidden></p>
           <ul id="todo-list" class="todo-list"></ul>
           <p id="todo-empty" class="pop-note">Nothing on your list yet.</p>
           <input id="todo-input" class="pop-input" placeholder="Add a to-do and press Enter" maxlength="200" autocomplete="off">
@@ -89,9 +107,6 @@
         <button id="next-photo" class="icon-btn" type="button" title="New photo" aria-label="New photo">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
-        <button id="toggle-news" class="icon-btn" type="button" title="News" aria-label="Show news" aria-pressed="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
         <button id="open-settings" class="icon-btn" type="button" title="Settings" aria-label="Settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
         </button>
@@ -101,7 +116,7 @@
 
   <aside id="news" class="news" hidden aria-label="News feeds">
     <div class="news-head">
-      <h2>News</h2>
+      <h2>News Feeds</h2>
       <div>
         <button id="refresh-news" class="icon-btn small" type="button" title="Refresh feeds" aria-label="Refresh feeds">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -138,7 +153,7 @@
             <label class="check"><input type="checkbox" name="show.weather"> Weather</label>
             <label class="check"><input type="checkbox" name="show.focus"> Daily focus</label>
             <label class="check"><input type="checkbox" name="show.quote"> Quote</label>
-            <label class="check"><input type="checkbox" name="show.news"> News feeds</label>
+            <label class="check"><input type="checkbox" name="show.news"> News Feeds</label>
             <label class="check"><input type="checkbox" name="show.todo"> To-do list</label>
             <label class="check"><input type="checkbox" name="show.timer"> Focus timer</label>
           </div>
@@ -146,14 +161,22 @@
 
         <fieldset id="settings-weather">
           <legend>Weather</legend>
-          <label class="field">Location <input name="weatherLocation" placeholder="Leave blank to use your current location" autocomplete="off"></label>
-          <p class="hint">A town name works, e.g. "Brighton, UK" or "Portland, Oregon".</p>
+          <div class="suggest">
+            <label class="field">Location <input name="weatherLocation" placeholder="Leave blank to use your current location" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="place-list"></label>
+            <ul id="place-list" class="suggest-list" role="listbox" aria-label="Matching places" hidden></ul>
+          </div>
+          <p class="hint">Start typing a town and pick it from the list. Add a comma to narrow it down, e.g. "Portland, Oregon".</p>
           <label class="field">Units
             <select name="weatherUnits">
               <option value="c">Celsius (°C)</option>
               <option value="f">Fahrenheit (°F)</option>
             </select>
           </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>To-do list</legend>
+          <label class="check"><input type="checkbox" name="todoPriority"> Use priorities (high, medium, low)</label>
         </fieldset>
 
         <fieldset>
@@ -188,7 +211,7 @@
         </fieldset>
 
         <fieldset>
-          <legend>News feeds</legend>
+          <legend>News Feeds</legend>
           <label class="field inline">Items per feed <input type="number" name="feedItems" min="1" max="20"></label>
           <ul id="feed-editor" class="feed-editor"></ul>
           <div class="add-feed">

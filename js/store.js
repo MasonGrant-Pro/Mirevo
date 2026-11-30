@@ -8,7 +8,10 @@ function localStorageArea(prefix) {
   return {
     async get(keys) {
       const out = {};
-      for (const k of [].concat(keys)) {
+      const wanted = keys === null
+        ? Object.keys(localStorage).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length))
+        : [].concat(keys);
+      for (const k of wanted) {
         const v = localStorage.getItem(prefix + k);
         if (v !== null) out[k] = JSON.parse(v);
       }
