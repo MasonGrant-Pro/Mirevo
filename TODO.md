@@ -27,8 +27,8 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, 
   - Pinned notes show a small pin in the list.
 - [ ] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
 - [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
-- [ ] **Resize:** drag the bottom edge of the Notes widget to make it taller or shorter.
-  - The height is remembered, including in new tabs.
+- [ ] **Resize:** drag the bottom edge of the Notes widget to change its height, the right edge to change its width, or the corner for both.
+  - The size is remembered, including in new tabs. With the body hidden, the widget narrows to the list; showing the body brings the width back.
   - It can't go off the screen, or smaller than is usable.
 - [ ] While building:
   - Backups must include the order and pins. Import currently keeps only each note's text and dates.
