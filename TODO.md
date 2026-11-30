@@ -32,10 +32,17 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, 
   - Order and pin changes must reach other open tabs. Currently a change is ignored unless the note's edited time is newer.
   - Open Notes panels must still keep clear of the others when the width changes.
 
-## Sync between computers (optional)
+### To-do list (added 1 Dec 2026)
 
-Each computer keeps its own data, and Export and Import copies it across. To try real syncing:
+- [ ] **No delete x while editing:** hide the x on a task while its name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time.
 
-- [ ] Export a backup. A new extension ID makes Mirevo start empty until you import it.
-- [ ] Add a fixed ID (a `key` in `manifest.json`).
+## End of the session: fixed ID and folder rename
+
+Do these together, after the feedback above is merged and tested, so there's only one export and import.
+
+- [ ] Export a backup from the live copy. The new ID makes Mirevo start empty until it's imported.
+- [ ] Add a fixed ID (a `key` in `manifest.json`), so the ID no longer depends on the folder. Keep the private key out of the repo.
+- [ ] Test on `dev`, then merge.
+- [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, load it in Chrome again and import the backup.
+- [ ] Export, update and import on each other laptop.
 - [ ] Test syncing on two computers, then update the README and Help.
