@@ -214,7 +214,7 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 
 The version you're running is shown at the top of Settings.
 
-### 0.8.0 (not released yet)
+### 0.8.0 (1 December 2026)
 
 - Mirevo has a fixed ID, so moving or renaming its folder no longer loses your data. **Export a backup before updating**, because the new ID starts empty until you import it.
 - Import can add just a backup's notes.
