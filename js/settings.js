@@ -2,7 +2,7 @@ import { sync, isExtension } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { fetchFeed } from './feeds.js';
 import { MAX_CLOCKS, validTimeZone } from './clocks.js';
-import { downloadBackup, readBackup, restoreBackup } from './backup.js';
+import { downloadBackup, readBackup, restoreBackup, addNotes } from './backup.js';
 import { attachPlaceSuggest, placeLabel } from './places.js';
 
 export const DEFAULT_FEEDS = [
@@ -198,22 +198,23 @@ export function initSettingsUI(getSettings, onChange) {
     const { exported, ...counts } = pendingBackup.summary;
     const parts = Object.entries(counts).map(([k, n]) => `${n} ${n === 1 ? k.slice(0, -1) : k}`);
     const when = exported ? ` from ${exported.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : '';
-    $('#backup-summary').textContent = `This backup${when} has ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}. Importing replaces everything in Mirevo now.`;
+    $('#backup-summary').textContent = `This backup${when} has ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}. Replace everything in Mirevo now, or just add its notes to the ones here?`;
+    $('#backup-notes').hidden = !counts.notes;
     $('#backup-confirm').hidden = false;
     $('#backup-confirm').scrollIntoView({ block: 'nearest' });
   }
 
-  async function importBackup() {
-    const button = $('#backup-yes');
-    button.disabled = true;
+  async function importBackup(restore) {
+    const buttons = [$('#backup-yes'), $('#backup-notes')];
+    for (const b of buttons) b.disabled = true;
     try {
-      await restoreBackup(pendingBackup);
+      await restore(pendingBackup);
       location.reload();
     } catch (e) {
       resetBackup();
       backupMessage(e.message, true);
     } finally {
-      button.disabled = false;
+      for (const b of buttons) b.disabled = false;
     }
   }
 
@@ -281,7 +282,8 @@ export function initSettingsUI(getSettings, onChange) {
   });
   $('#backup-import').addEventListener('click', () => $('#backup-file').click());
   $('#backup-file').addEventListener('change', chooseBackup);
-  $('#backup-yes').addEventListener('click', importBackup);
+  $('#backup-yes').addEventListener('click', () => importBackup(restoreBackup));
+  $('#backup-notes').addEventListener('click', () => importBackup(addNotes));
   $('#backup-no').addEventListener('click', resetBackup);
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close(); // click on the backdrop

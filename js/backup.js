@@ -171,6 +171,21 @@ async function replace(area, before, next) {
   }
 }
 
+// Adds the notes from a backup to the ones here. Nothing is removed; if a note is in both,
+// the one edited last is kept.
+export async function addNotes({ notes }) {
+  const { noteOrder: here, ...mine } = await readNotes();
+  const { noteOrder: theirs, ...added } = notes;
+  const next = Object.fromEntries(Object.entries(added).filter(([k, n]) => !(mine[k]?.updated >= n.updated)));
+  const byEdited = (o) => Object.values(o).sort((a, b) => b.updated - a.updated).map((n) => n.id);
+  const ids = (o, k) => (Array.isArray(o?.[k]) ? o[k] : []);
+  next.noteOrder = {
+    order: [...new Set([...ids(here, 'order'), ...byEdited(mine), ...ids(theirs, 'order'), ...byEdited(added)])],
+    pinned: [...new Set([...ids(here, 'pinned'), ...ids(theirs, 'pinned')])],
+  };
+  await local.set(next);
+}
+
 export async function restoreBackup({ synced, notes }) {
   const syncBefore = pick(await sync.get(null), inSyncBackup);
   const notesBefore = await readNotes();

@@ -28,7 +28,7 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine, in a new tab or the same one.
-- **Backup:** export everything to one file and import it on another computer. Each computer keeps its own data.
+- **Backup:** export everything to one file and import it on another computer, or add just its notes.
 - **Help & FAQ:** a built-in guide, linked from the top of Settings.
 - **Panels that stay put:** Notes, Weather and To-do are on/off buttons. What you leave open stays open in other tabs and new ones.
 - **Links your way:** quick links, stories and searches open in a new tab, or the same one if you prefer.
@@ -48,6 +48,8 @@ Mirevo isn't on the Chrome Web Store yet. Install it from source. It takes about
 5. Open a new tab. If Chrome asks whether to keep the new tab page, choose **Keep it**.
 
 It also works in other Chromium browsers (Edge, Brave, Arc, Vivaldi), via their own extensions pages.
+
+**Updating from before 0.8.0:** export a backup first (**Settings → Backup**). Mirevo gets a new ID, so it starts empty until you import it.
 
 **Updating:** run `git pull` (or download a fresh ZIP), then click the reload icon on Mirevo's card in `chrome://extensions`.
 
@@ -92,15 +94,15 @@ In **Settings → World clocks**, start typing a city and pick it from the list.
 
 ### Notes
 
-Click **Notes** in the top-left corner, under News Feeds. Drag notes in the list to reorder them. Click the pin beside a note's title to keep it at the top of the list; pinned notes can be reordered among themselves. Click the note that's showing to hide it and leave just the list. Drag the bottom, right edge or corner to resize the panel, or the line between the list and the note. Like everything else in Mirevo, notes stay on the computer you write them on. Use a backup to copy them to another.
+Click **Notes** in the top-left corner, under News Feeds. Drag notes in the list to reorder them. Click the pin beside a note's title to keep it at the top of the list; pinned notes can be reordered among themselves. Click the note that's showing to hide it and leave just the list. Drag the bottom, right edge or corner to resize the panel, or the line between the list and the note. Notes stay on the computer you write them on. Use a backup to copy them to another.
 
 ### Backup
 
-Each computer keeps its own data, so don't rely on Chrome sync to copy it for you. Use a backup instead.
+From 0.8.0 Mirevo has the same ID on every computer, so if you're signed in to Chrome with sync on, Chrome may carry your settings, focus, links and tasks between them. That hasn't been tested yet, so keep using backups. Notes always stay on their own computer.
 
 **Settings → Backup → Export** saves your settings, feeds, clocks, links, focus, tasks and notes (with their order and pins) to one JSON file. Your Unsplash key is left out. The file isn't encrypted, so keep it private.
 
-**Import…** checks the file and shows what's in it, then replaces everything in Mirevo. If something goes wrong, your current data is put back.
+**Import…** checks the file and shows what's in it, then either replaces everything in Mirevo or just adds its notes to the ones you have. Where Chrome is syncing Mirevo, replacing everything replaces it on your other computers too (except notes). If something goes wrong, your current data is put back.
 
 ### News feeds
 
@@ -211,6 +213,11 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 ## Version history
 
 The version you're running is shown at the top of Settings.
+
+### 0.8.0 (not released yet)
+
+- Mirevo has a fixed ID, so moving or renaming its folder no longer loses your data. **Export a backup before updating**, because the new ID starts empty until you import it.
+- Import can add just a backup's notes.
 
 ### 0.7.0 (1 December 2026)
 

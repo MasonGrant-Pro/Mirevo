@@ -83,13 +83,16 @@ Released 1 December 2026.
 
 ## Release 5: fixed ID and folder rename (0.8.0) - small code, highest risk
 
-Last, so there's only one export and import, with everything above included.
+Order matters: the live folder must not change until its backup is exported, because the new ID starts empty.
 
-- [ ] Export a backup from the live copy. The new ID makes Mirevo start empty until it's imported.
-- [ ] Add a fixed ID (a `key` in `manifest.json`), so the ID no longer depends on the folder. Keep the private key out of the repo.
-- [ ] Test on `dev`, then merge.
-- [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, load it in Chrome again and import the backup.
-- [ ] Export, update and import on each other laptop.
+- [x] Add a fixed ID (a `key` in `manifest.json`), so the ID no longer depends on the folder. The private key is kept out of the repo.
+- [x] Import can add just a backup's notes, so bringing over a second computer's notes doesn't replace synced tasks and settings.
+- [x] Automated checks: same ID from two folders, data survives a folder change, a 0.7.0 backup restores everything, going back to 0.7.0 brings back its old data.
+- [ ] Export a backup from the live copy on every computer, and check each file.
+- [ ] Choose which computer's tasks, links and settings to keep, because sync may make them the same everywhere.
+- [ ] Merge into `main`, reload on the main computer and import its backup with Replace everything.
+- [ ] On each other laptop: update, wait for anything synced to arrive, then import its backup with Add its notes only (or Replace everything on the one whose tasks are to be kept).
 - [ ] Test syncing on two computers, then update the README and Help.
+- [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
 
-**Test:** the same ID from two different folders, and the backup restoring everything before the old copy is removed.
+**Test:** keep the backup files and the old version until everything is confirmed.
