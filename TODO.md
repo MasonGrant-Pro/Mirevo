@@ -88,11 +88,14 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [x] Add a fixed ID (a `key` in `manifest.json`), so the ID no longer depends on the folder. The private key is kept out of the repo.
 - [x] Import can add just a backup's notes, so bringing over a second computer's notes doesn't replace synced tasks and settings.
 - [x] Automated checks: same ID from two folders, data survives a folder change, a 0.7.0 backup restores everything, going back to 0.7.0 brings back its old data.
-- [ ] Export a backup from the live copy on every computer, and check each file.
-- [ ] Choose which computer's tasks, links and settings to keep, because sync may make them the same everywhere.
-- [ ] Merge into `main`, reload on the main computer and import its backup with Replace everything.
-- [ ] On each other laptop: update, wait for anything synced to arrive, then import its backup with Add its notes only (or Replace everything on the one whose tasks are to be kept).
+- [x] Export a backup from the live copy on every computer, and check each file.
+- [x] Choose which computer's tasks, links and settings to keep, because sync may make them the same everywhere.
+- [x] Merge into `main`, reload on the main computer and import its backup with Replace everything.
+- [x] Update and import on the other laptop (a separate Google account, so it used Replace everything).
 - [ ] Test syncing on two computers, then update the README and Help.
+  - [x] A second computer signed in to the same account picked up the first one's settings without an import.
+  - [ ] A change on either computer reaches the other.
+  - [ ] Notes stay on their own computer.
 - [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
 
 **Test:** keep the backup files and the old version until everything is confirmed.
