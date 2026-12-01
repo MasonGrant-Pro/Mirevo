@@ -105,10 +105,12 @@ function initSearch() {
     const text = $('#search-input').value.trim();
     if (!text) return;
     if (isExtension && chrome.search?.query) {
-      chrome.search.query({ text, disposition: 'CURRENT_TAB' }); // uses your default search engine
+      // uses your default search engine
+      chrome.search.query({ text, disposition: settings.linksNewTab ? 'NEW_TAB' : 'CURRENT_TAB' });
     } else {
-      location.href = `https://www.google.com/search?q=${encodeURIComponent(text)}`;
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(text)}`, settings.linksNewTab ? '_blank' : '_self');
     }
+    if (settings.linksNewTab) $('#search-input').value = ''; // this tab stays, so leave it ready for the next search
   });
 }
 

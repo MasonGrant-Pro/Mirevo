@@ -434,6 +434,9 @@ body.news-open .app { margin-right: var(--news-w); }
 .todo-delete { width: 26px; height: 26px; opacity: 0; flex: none; }
 .todo-delete svg { width: 14px; height: 14px; filter: none; }
 .todo:hover .todo-delete, .todo-delete:focus-visible { opacity: 0.8; }
+/* While editing a task's name, the x could be mistaken for closing the box */
+.todo.editing .todo-delete { visibility: hidden; }
+.todo.just-edited .todo-delete:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 /* ---------- Focus timer ---------- */
 .timer-panel { width: 300px; text-align: center; }

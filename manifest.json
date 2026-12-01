@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mirevo",
   "description": "A calm, focused new tab: photo, daily focus, weather, world clocks, to-dos, notes, focus timer and your news feeds.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

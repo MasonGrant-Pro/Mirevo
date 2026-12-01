@@ -24,6 +24,7 @@ let lists = [];
 let todos = [];
 let activeList = null;
 let expanded = null; // id of the task showing its details
+let justEdited = null; // its x stays hidden until the mouse leaves, so a stray click can't delete it
 let mode = null; // null | 'add-tab' | 'rename-tab' | 'delete-tab'
 let pendingWrites = 0;
 let reloadTimer;
@@ -273,6 +274,8 @@ function startEditing(li, t) {
     if (finished) return;
     finished = true;
     const text = input.value.trim();
+    justEdited = li.matches(':hover') ? t.id : null;
+    li.classList.remove('editing');
     input.remove();
     if (commit && text && text !== t.text) updateTodo(t.id, { text });
     else render();
@@ -287,6 +290,7 @@ function startEditing(li, t) {
   input.addEventListener('blur', () => finish(true));
   li.querySelector('.todo-main').replaceChildren(input);
   li.draggable = false;
+  li.classList.add('editing');
   input.focus();
   input.select();
 }
@@ -340,7 +344,7 @@ function taskRow(t, sortable) {
     onclick: () => startEditing(li, t),
   }, svgIcon(ICONS.pencil));
 
-  const li = h('li', { class: `todo${t.done ? ' done' : ''}${open ? ' open' : ''}`, 'data-id': t.id, draggable: String(sortable) },
+  const li = h('li', { class: `todo${t.done ? ' done' : ''}${open ? ' open' : ''}${justEdited === t.id ? ' just-edited' : ''}`, 'data-id': t.id, draggable: String(sortable) },
     h('div', { class: 'todo-row' },
       check,
       h('div', { class: 'todo-main' }, name, pencil),
@@ -350,6 +354,11 @@ function taskRow(t, sortable) {
         onclick: () => removeTodos([t.id]),
       }, svgIcon(ICONS.close))));
   if (open) li.append(taskDetails(t));
+  li.addEventListener('mouseleave', () => {
+    if (justEdited !== t.id || !li.isConnected) return;
+    justEdited = null;
+    li.classList.remove('just-edited');
+  });
   return li;
 }
 

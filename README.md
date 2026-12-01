@@ -27,11 +27,11 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **Quick links:** a row of your favourite sites, with icons, next to the search box. Drag to reorder.
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
-- **Search:** searches with your default search engine.
+- **Search:** searches with your default search engine, in a new tab or the same one.
 - **Backup:** export everything to one file and import it on another computer. Each computer keeps its own data.
 - **Help & FAQ:** a built-in guide, linked from the top of Settings.
 - **Panels that stay put:** Notes, Weather and To-do are on/off buttons. What you leave open stays open in other tabs and new ones.
-- **Links your way:** quick links and stories open in a new tab, or the same one if you prefer.
+- **Links your way:** quick links, stories and searches open in a new tab, or the same one if you prefer.
 - **Make it yours:** every widget can be hidden in Settings.
 
 ## Install
@@ -207,6 +207,37 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 - [ ] Draggable, customisable layout
 - [ ] "Unread only" news view
 - [ ] Calendar
+
+## Version history
+
+### 0.4.1 (1 December 2026)
+
+- Searches follow the "open in a new tab" setting, like links and stories.
+- A task's delete button is hidden while you edit its name.
+- The news panel starts closed on a new install.
+
+### 0.4.0 (30 November 2026)
+
+- World clocks.
+- Notes.
+- Export and import.
+- Help & FAQ page.
+- Notes, Weather and To-do stay open in other tabs and new ones.
+- Links and stories open in a new tab, with a setting for the same tab.
+
+### 0.3.0 (30 November 2026)
+
+- Weather: town suggestions and the hour-by-hour view.
+- To-do list: tabs, priorities, details and sorting.
+- News Feeds menu under the search box.
+
+### 0.2.0 (29 November 2026)
+
+- Weather, to-do list, quick links and focus timer.
+
+### 0.1.0 (29 November 2026)
+
+- First version: photo, clock, greeting, daily focus, quote, search and news feeds.
 
 ## Credits
 

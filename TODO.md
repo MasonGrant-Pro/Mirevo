@@ -13,15 +13,17 @@ Before merging `dev` into `main`:
 - [ ] Existing data still loads: update a profile that has notes, tasks and settings from the current `main`
 - [ ] Export and Import still work, including a backup made by the current `main`
 - [ ] Tried by hand in a separate Chrome profile
-- [ ] README and Help match the new behaviour, and the version number in `manifest.json` is raised
+- [ ] README and Help match the new behaviour, the version number in `manifest.json` is raised, and the README's version history lists what changed
 
 Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to. The other laptops can wait until the last release.
 
 ## Release 1: quick fixes (0.4.1) - small, low risk
 
-- [ ] **No delete x while editing a task:** hide the x while a task's name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time, and can't be reached by keyboard mid-edit.
-- [ ] **Searches follow the links setting:** when Settings is set to open links in a new tab, searches from the search box open in one too. Otherwise they stay in the same tab.
-- [ ] Update the setting's label, README and Help to mention searches.
+- [x] **No delete x while editing a task:** hide the x while a task's name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time, and can't be reached by keyboard mid-edit.
+- [x] **Searches follow the links setting:** when Settings is set to open links in a new tab, searches from the search box open in one too. Otherwise they stay in the same tab.
+- [x] Update the setting's label, README and Help to mention searches.
+
+Built and passing the automated checks. Waiting for a try by hand.
 
 **Test:** edit a task with Enter, Escape, clicking away and clicking where the x was. Search with the setting both ways.
 
@@ -30,6 +32,7 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to. 
 - [ ] **Links across the top:** use the full width between the search box and the weather.
   - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running.
   - Links always stay beside the search box, never under it. If they don't fit, they span more than one line.
+  - News Feeds and Notes don't move when they do: they stay directly under the search box.
   - Clicking the search box widens it (200 to 380px), so the links reflow beside it. If that looks jumpy, widen it less.
 - [ ] **Link limits:** up to 10 links, with names up to 20 characters.
   - The + button is hidden or says why at 10.
@@ -59,8 +62,10 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to. 
 - [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
 - [ ] **Resize:** drag the bottom edge to change the height, the right edge to change the width, or the corner for both.
   - The size is remembered, including in new tabs. With the body hidden, the widget narrows to the list; showing the body brings the width back.
-  - It can't go off the screen, or smaller than is usable. Making it wide enough to cover the clock is allowed.
-- [ ] Other panels still keep clear of Notes as it changes size.
+  - It can't go smaller than is usable. It may cover the clock, but never another open panel.
+  - Height: down to the bottom of the screen at most.
+  - Width: up to the To-do or Weather panel, whichever comes further left, with a gap. With neither open, up to about the timer button.
+- [ ] **Make room:** opening To-do or Weather narrows Notes to leave a gap. Closing them gives back the width you chose. (In a window too narrow for both, they may overlap as now.)
 
 **Test:** hide and show with unsaved typing, delete the selected note, reopen in new tabs, resize then use a smaller window, all panels open together, news panel open, short and narrow windows.
 
