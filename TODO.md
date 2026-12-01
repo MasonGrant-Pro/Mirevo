@@ -5,6 +5,8 @@
 - `main` is the public, working copy. `dev` is where new work happens.
 - On this Mac, `Momentum Replica` stays on `main` (the copy used every day) and `Mirevo-dev` is on `dev`.
 
+Releases are small: one group below at a time, in order. Build it, test it, merge it and tag it before starting the next.
+
 Before merging `dev` into `main`:
 
 - [ ] All automated checks pass in a fresh Chrome profile
@@ -13,54 +15,58 @@ Before merging `dev` into `main`:
 - [ ] Tried by hand in a separate Chrome profile
 - [ ] README and Help match the new behaviour, and the version number in `manifest.json` is raised
 
-Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, and update the other laptops.
+Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to. The other laptops can wait until the last release.
 
-## Feedback from daily use
+## Release 1: quick fixes (0.4.1) - small, low risk
 
-### Notes (added 1 Dec 2026)
-
-- [ ] **Reorder:** drag and drop notes in the left-hand list.
-  - The list is currently sorted by last edited. Once it's in your own order, editing a note shouldn't move it.
-  - New notes go at the top, under any pinned ones.
-- [ ] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
-  - Several notes can be pinned, and pinned notes can be reordered among themselves.
-  - Pinned notes show a small pin in the list.
-- [ ] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
-- [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
-- [ ] **Resize:** drag the bottom edge of the Notes widget to change its height, the right edge to change its width, or the corner for both.
-  - The size is remembered, including in new tabs. With the body hidden, the widget narrows to the list; showing the body brings the width back.
-  - It can't go off the screen, or smaller than is usable.
-- [ ] While building:
-  - Backups must include the order and pins. Import currently keeps only each note's text and dates.
-  - Order and pin changes must reach other open tabs. Currently a change is ignored unless the note's edited time is newer.
-  - Open Notes panels must still keep clear of the others when the width changes.
-
-### To-do list (added 1 Dec 2026)
-
-- [ ] **No delete x while editing:** hide the x on a task while its name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time.
-
-### Search box (added 1 Dec 2026)
-
-- [ ] **Open searches in a new tab:** when Settings is set to open links in a new tab, searches from the search box should too. Otherwise they stay in the same tab.
+- [ ] **No delete x while editing a task:** hide the x while a task's name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time, and can't be reached by keyboard mid-edit.
+- [ ] **Searches follow the links setting:** when Settings is set to open links in a new tab, searches from the search box open in one too. Otherwise they stay in the same tab.
 - [ ] Update the setting's label, README and Help to mention searches.
 
-### Quick links and timer (added 1 Dec 2026)
+**Test:** edit a task with Enter, Escape, clicking away and clicking where the x was. Search with the setting both ways.
 
-- [ ] **Links across the top:** let the links use the full width between the search box and the weather.
-  - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running. When they don't fit, the whole group drops below the search box.
+## Release 2: top bar (0.5.0) - medium, layout only
+
+- [ ] **Links across the top:** use the full width between the search box and the weather.
+  - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running.
   - Links always stay beside the search box, never under it. If they don't fit, they span more than one line.
-  - Clicking the search box makes it wider (200 to 380px), so the links must reflow smoothly beside it.
-  - The timer, world clocks and panels must allow for more than one line of links.
-  - Check with long link names, 10 links, narrow windows and the news panel open.
+  - Clicking the search box widens it (200 to 380px), so the links reflow beside it. If that looks jumpy, widen it less.
 - [ ] **Link limits:** up to 10 links, with names up to 20 characters.
   - The + button is hidden or says why at 10.
   - Nothing already saved is lost: longer names are shortened on screen only, and extra links are kept. The same goes for imported backups.
   - Names made from the website address follow the limit too.
-- [ ] **Timer countdown below the links:** still centred on the page, and clear of the links, world clocks and open panels.
+- [ ] **Timer countdown below the links:** centred on the page, and clear of the links, world clocks and open panels.
 
-## End of the session: fixed ID and folder rename
+**Test:** 0, 1, 5, 10 and more than 10 links, long names, search box focused, timer on and off, wide to narrow windows, news panel open, dragging links across two lines, Notes and Weather still opening in the right place.
 
-Do these together, after the feedback above is merged and tested, so there's only one export and import.
+## Release 3: notes list (0.6.0) - medium to large, changes saved data
+
+- [ ] **Reorder:** drag and drop notes in the left-hand list.
+  - The list is currently sorted by last edited. In your own order, editing a note doesn't move it. Existing notes start in the order they're in now.
+  - New notes go at the top, under any pinned ones.
+- [ ] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
+  - Several notes can be pinned, and pinned notes can be reordered among themselves.
+  - Pinned notes show a small pin in the list.
+- [ ] Keep the order and pins apart from the notes' text, so going back to an older version still shows every note.
+- [ ] Reorders and pins reach other open tabs, without disturbing a note being typed.
+- [ ] Backups include the order and pins. Older backups still import.
+
+**Test:** existing notes after updating, reorder and pin with several tabs open, typing while another tab reorders, delete a pinned note, new and old backups, going back to the previous release.
+
+## Release 4: notes window (0.7.0) - large, layout
+
+- [ ] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
+- [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
+- [ ] **Resize:** drag the bottom edge to change the height, the right edge to change the width, or the corner for both.
+  - The size is remembered, including in new tabs. With the body hidden, the widget narrows to the list; showing the body brings the width back.
+  - It can't go off the screen, or smaller than is usable. Making it wide enough to cover the clock is allowed.
+- [ ] Other panels still keep clear of Notes as it changes size.
+
+**Test:** hide and show with unsaved typing, delete the selected note, reopen in new tabs, resize then use a smaller window, all panels open together, news panel open, short and narrow windows.
+
+## Release 5: fixed ID and folder rename (0.8.0) - small code, highest risk
+
+Last, so there's only one export and import, with everything above included.
 
 - [ ] Export a backup from the live copy. The new ID makes Mirevo start empty until it's imported.
 - [ ] Add a fixed ID (a `key` in `manifest.json`), so the ID no longer depends on the folder. Keep the private key out of the repo.
@@ -68,3 +74,5 @@ Do these together, after the feedback above is merged and tested, so there's onl
 - [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, load it in Chrome again and import the backup.
 - [ ] Export, update and import on each other laptop.
 - [ ] Test syncing on two computers, then update the README and Help.
+
+**Test:** the same ID from two different folders, and the backup restoring everything before the old copy is removed.
