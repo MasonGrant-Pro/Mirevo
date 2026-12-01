@@ -95,6 +95,6 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [x] Test syncing on two computers, then update the README and Help.
   - [x] A second computer signed in to the same account picked up the first one's settings without an import.
   - [x] A change on either computer reaches the other.
-- [x] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
+- [x] Rename the live folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
 
 **Test:** keep the backup files and the old version until everything is confirmed.
