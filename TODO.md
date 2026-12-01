@@ -39,6 +39,11 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, 
 
 - [ ] **No delete x while editing:** hide the x on a task while its name is being edited, because it looks like it closes the edit box but deletes the task. It still shows on hover the rest of the time.
 
+### Search box (added 1 Dec 2026)
+
+- [ ] **Open searches in a new tab:** when Settings is set to open links in a new tab, searches from the search box should too. Otherwise they stay in the same tab.
+- [ ] Update the setting's label, README and Help to mention searches.
+
 ## End of the session: fixed ID and folder rename
 
 Do these together, after the feedback above is merged and tested, so there's only one export and import.
