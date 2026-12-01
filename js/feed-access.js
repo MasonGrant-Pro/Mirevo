@@ -44,7 +44,7 @@ export async function stopReading(url, others) {
   };
   try {
     if (!others.some(uses)) await chrome.permissions.remove({ origins: [pattern(url)] });
-  } catch { /* allowed at install, so it can't be given up */ }
+  } catch { /* Chrome may refuse; nothing else depends on it */ }
 }
 
 // feeds: every current feed, so one click covers all that are waiting

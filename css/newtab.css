@@ -238,6 +238,7 @@ body.news-open .app { margin-right: var(--news-w); }
 .feed-editor .icon-btn svg { filter: none; }
 .add-feed { display: flex; gap: 8px; }
 .add-feed input { flex: 1; min-width: 0; }
+.add-feed ~ .hint { margin-top: 10px; }
 
 /* ---------- Popovers ---------- */
 .popover {
