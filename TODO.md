@@ -60,7 +60,7 @@ Released 1 December 2026.
 - [x] Reorders and pins reach other open tabs, without disturbing a note being typed.
 - [x] Backups include the order and pins. Older backups still import.
 
-Built and passing the automated checks. Waiting for a try by hand.
+Released 1 December 2026.
 
 **Test:** existing notes after updating, reorder and pin with several tabs open, typing while another tab reorders, delete a pinned note, new and old backups, going back to the previous release.
 
@@ -73,6 +73,8 @@ Built and passing the automated checks. Waiting for a try by hand.
   - It can't go smaller than is usable. It may cover the clock, but never another open panel.
   - Height: down to the bottom of the screen at most.
   - Width: up to the To-do or Weather panel, whichever comes further left, with a gap. With neither open, up to about the timer button.
+- [ ] **Divider:** drag the line between the list and the note to change how wide each is. It's remembered, and neither side gets too small to use.
+- [ ] **Full title on hover:** hovering a note in the list shows its full title in a tooltip.
 - [ ] **Make room:** opening To-do or Weather narrows Notes to leave a gap. Closing them gives back the width you chose. (In a window too narrow for both, they may overlap as now.)
 
 **Test:** hide and show with unsaved typing, delete the selected note, reopen in new tabs, resize then use a smaller window, all panels open together, news panel open, short and narrow windows.
