@@ -1,21 +1,62 @@
 // Notes: a list on the left, plain-text editor on the right, saved as you type.
 //
+// Your order and pins are kept apart from the notes ("noteOrder": { order, pinned }, both lists
+// of ids), so older versions still show every note and a change to one never touches the other.
+//
 // Kept in this computer's local storage, one item per note ("note:<id>"), because
 // Chrome's sync storage caps each item at 8 KB and everything at 100 KB.
 import { local, localByPrefix, onStorageChange } from './store.js';
 import { $, h, svgIcon, ICONS, timeAgo } from './dom.js';
 import { togglePanel } from './panels.js';
+import { makeSortable } from './sortable.js';
 
 const PREFIX = 'note:';
+const ORDER = 'noteOrder';
 const SAVE_DELAY = 400;
 
 let notes = new Map(); // id -> { id, text, created, updated }
+let order = []; // ids, top first
+let pinned = new Set();
 let activeId = null;
 let dirty = false; // the open note has typing that isn't saved yet
 let saveTimer;
 let confirming = false;
 
-const sorted = () => [...notes.values()].sort((a, b) => b.updated - a.updated);
+// Pinned first, then your order. Notes not in it yet are new, so they go above the rest.
+function sorted() {
+  const at = new Map(order.map((id, i) => [id, i]));
+  const place = (n) => at.get(n.id) ?? -1;
+  return [...notes.values()].sort((a, b) =>
+    pinned.has(b.id) - pinned.has(a.id) || place(a) - place(b) || b.created - a.created);
+}
+
+function readOrder(saved) {
+  const ids = (v) => (Array.isArray(v) ? v.filter((id) => typeof id === 'string') : []);
+  pinned = new Set(ids(saved?.pinned));
+  order = saved
+    ? ids(saved.order)
+    : [...notes.values()].sort((a, b) => b.updated - a.updated).map((n) => n.id); // as it was before you could choose
+}
+
+async function saveOrder(ids) {
+  order = ids;
+  pinned = new Set([...pinned].filter((id) => notes.has(id)));
+  renderList();
+  renderPin();
+  try {
+    await local.set({ [ORDER]: { order, pinned: [...pinned] } });
+  } catch (e) {
+    status(`Order not saved (${e.message})`, true);
+  }
+}
+
+function togglePin() {
+  if (!notes.has(activeId)) return;
+  if (!pinned.delete(activeId)) pinned.add(activeId);
+  // Goes to the top of the group it's joining
+  saveOrder([activeId, ...sorted().map((n) => n.id).filter((id) => id !== activeId)]);
+  document.querySelector('.note-item[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+}
 const title = (n) => n.text.trim().split('\n')[0].trim() || 'New note';
 
 function status(text, isError = false) {
@@ -53,11 +94,14 @@ async function leave() {
 }
 
 function renderList() {
+  if (document.querySelector('#note-list .dragging')) return; // dropping it redraws
   $('#note-list').replaceChildren(
     ...sorted().map((n) =>
-      h('li', {},
+      h('li', { class: 'note-row', 'data-id': n.id, 'data-pinned': String(pinned.has(n.id)), draggable: 'true' },
         h('button', { type: 'button', class: 'note-item', 'aria-current': String(n.id === activeId), onclick: () => select(n.id) },
-          h('span', { class: 'note-title' }, title(n)),
+          h('span', { class: 'note-line' },
+            h('span', { class: 'note-title' }, title(n)),
+            pinned.has(n.id) && h('span', { class: 'note-pinned', title: 'Pinned' }, svgIcon(ICONS.pin))),
           h('span', { class: 'note-when' }, timeAgo(n.updated)))))
   );
   $('#note-none').hidden = notes.size > 0;
@@ -72,7 +116,15 @@ function renderEditor() {
   renderFooter();
 }
 
+function renderPin() {
+  const on = pinned.has(activeId);
+  const b = $('#note-pin');
+  b.setAttribute('aria-pressed', String(on));
+  b.title = on ? 'Unpin from the top of the list' : 'Pin to the top of the list';
+}
+
 function renderFooter() {
+  renderPin();
   $('#note-confirm').hidden = !confirming;
   $('#note-delete').hidden = confirming;
   $('#note-status').hidden = confirming;
@@ -110,10 +162,14 @@ async function remove() {
   renderList();
   renderEditor();
   await local.remove(PREFIX + id);
+  if (order.includes(id) || pinned.has(id)) await saveOrder(order.filter((x) => x !== id));
 }
 
 export async function initNotes(settingsGetter) {
   for (const n of Object.values(await localByPrefix(PREFIX))) if (n) notes.set(n.id, n);
+  const saved = (await local.get(ORDER))[ORDER];
+  readOrder(saved);
+  if (!saved && notes.size) local.set({ [ORDER]: { order, pinned: [] } }); // so editing one doesn't move it
 
   togglePanel('notes', $('#toggle-notes'), $('#notes-panel'), {
     enabled: () => settingsGetter().show.notes,
@@ -144,6 +200,13 @@ export async function initNotes(settingsGetter) {
   });
   window.addEventListener('pagehide', save);
 
+  $('#note-pin').append(svgIcon(ICONS.pin));
+  $('#note-pin').addEventListener('click', togglePin);
+
+  makeSortable($('#note-list'), '.note-row', (ids) => saveOrder(ids), {
+    canSwap: (a, b) => a.dataset.pinned === b.dataset.pinned, // pinned notes stay above the rest
+  });
+
   $('#note-delete').append(svgIcon(ICONS.trash));
   $('#note-delete').addEventListener('click', () => {
     if (!notes.get(activeId)?.text.trim()) return remove();
@@ -168,6 +231,11 @@ export async function initNotes(settingsGetter) {
       touched = true;
       if (newValue) notes.set(id, newValue);
       else notes.delete(id);
+    }
+    if (changes[ORDER]) {
+      readOrder(changes[ORDER].newValue);
+      renderList();
+      renderPin();
     }
     if (!touched) return;
     if (activeId && !notes.has(activeId)) activeId = sorted()[0]?.id || null;

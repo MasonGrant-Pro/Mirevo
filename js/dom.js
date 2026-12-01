@@ -28,6 +28,7 @@ export const ICONS = {
   next: 'M9 6l6 6-6 6',
   plus: 'M12 5v14M5 12h14',
   pencil: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z',
+  pin: 'M9 3h6l-1 7 4 4H6l4-4zM12 14v7',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   grip: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
   // weather

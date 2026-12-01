@@ -49,15 +49,17 @@ Released 1 December 2026.
 
 ## Release 3: notes list (0.6.0) - medium to large, changes saved data
 
-- [ ] **Reorder:** drag and drop notes in the left-hand list.
+- [x] **Reorder:** drag and drop notes in the left-hand list.
   - The list is currently sorted by last edited. In your own order, editing a note doesn't move it. Existing notes start in the order they're in now.
   - New notes go at the top, under any pinned ones.
-- [ ] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
+- [x] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
   - Several notes can be pinned, and pinned notes can be reordered among themselves.
   - Pinned notes show a small pin in the list.
-- [ ] Keep the order and pins apart from the notes' text, so going back to an older version still shows every note.
-- [ ] Reorders and pins reach other open tabs, without disturbing a note being typed.
-- [ ] Backups include the order and pins. Older backups still import.
+- [x] Keep the order and pins apart from the notes' text, so going back to an older version still shows every note.
+- [x] Reorders and pins reach other open tabs, without disturbing a note being typed.
+- [x] Backups include the order and pins. Older backups still import.
+
+Built and passing the automated checks. Waiting for a try by hand.
 
 **Test:** existing notes after updating, reorder and pin with several tabs open, typing while another tab reorders, delete a pinned note, new and old backups, going back to the previous release.
 

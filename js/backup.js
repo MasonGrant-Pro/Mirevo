@@ -12,13 +12,15 @@ const SYNC_ITEMS = 512;
 const isTodo = (k) => k.startsWith('todo:');
 const inSyncBackup = (k) => ['settings', 'focus', 'links', 'todoLists'].includes(k) || isTodo(k);
 
+const readNotes = async () => ({ ...(await localByPrefix('note:')), ...(await local.get('noteOrder')) });
+
 const pick = (obj, test) => Object.fromEntries(Object.entries(obj).filter(([k]) => test(k)));
 
 /* ---------- Export ---------- */
 
 export async function buildBackup() {
   const synced = pick(await sync.get(null), inSyncBackup);
-  const notes = Object.values(await localByPrefix('note:'));
+  const { noteOrder, ...notes } = await readNotes();
   // The Unsplash key is a credential, so it stays out of files that might get shared.
   const { unsplashKey, ...settings } = synced.settings || {};
   return {
@@ -30,7 +32,8 @@ export async function buildBackup() {
     links: synced.links || [],
     todoLists: synced.todoLists || [],
     todos: Object.values(pick(synced, isTodo)),
-    notes,
+    notes: Object.values(notes),
+    noteOrder: noteOrder || null,
   };
 }
 
@@ -130,6 +133,12 @@ export function readBackup(raw) {
     notes[`note:${n.id}`] = { id: n.id, text: n.text, created: time(n.created), updated: time(n.updated) };
   }
 
+  const noteCount = Object.keys(notes).length;
+  if (isObject(data.noteOrder)) {
+    const ids = (v) => (Array.isArray(v) ? [...new Set(v)].filter((id) => goodId(id) && notes[`note:${id}`]) : []);
+    notes.noteOrder = { order: ids(data.noteOrder.order), pinned: ids(data.noteOrder.pinned) };
+  }
+
   const when = new Date(data.exported);
   return {
     synced,
@@ -137,7 +146,7 @@ export function readBackup(raw) {
     summary: {
       exported: Number.isNaN(when.getTime()) ? null : when,
       tasks: todos.length,
-      notes: Object.keys(notes).length,
+      notes: noteCount,
       links: synced.links.length,
       feeds: synced.settings.feeds?.length || 0,
       clocks: synced.settings.clocks?.length || 0,
@@ -164,7 +173,7 @@ async function replace(area, before, next) {
 
 export async function restoreBackup({ synced, notes }) {
   const syncBefore = pick(await sync.get(null), inSyncBackup);
-  const notesBefore = await localByPrefix('note:');
+  const notesBefore = await readNotes();
   const next = { ...synced, settings: { ...synced.settings, unsplashKey: syncBefore.settings?.unsplashKey || '' } };
 
   const sizes = Object.entries(next).map(([k, v]) => bytes(k, v));
