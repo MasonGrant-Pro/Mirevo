@@ -23,7 +23,7 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to. 
 - [x] **Searches follow the links setting:** when Settings is set to open links in a new tab, searches from the search box open in one too. Otherwise they stay in the same tab.
 - [x] Update the setting's label, README and Help to mention searches.
 
-Built and passing the automated checks. Waiting for a try by hand.
+Released 1 December 2026.
 
 **Test:** edit a task with Enter, Escape, clicking away and clicking where the x was. Search with the setting both ways.
 
