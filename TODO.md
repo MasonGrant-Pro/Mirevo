@@ -77,7 +77,7 @@ Released 1 December 2026.
 - [x] **Full title on hover:** hovering a note in the list shows its full title in a tooltip.
 - [x] **Make room:** opening To-do or Weather narrows Notes to leave a gap. Closing them gives back the width you chose. (In a window too narrow for both, they may overlap as now.)
 
-Built and passing the automated checks. Waiting for a try by hand.
+Released 1 December 2026.
 
 **Test:** hide and show with unsaved typing, delete the selected note, reopen in new tabs, resize then use a smaller window, all panels open together, news panel open, short and narrow windows.
 
