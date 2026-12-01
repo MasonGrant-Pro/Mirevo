@@ -1,4 +1,4 @@
-import { sync } from './store.js';
+import { sync, isExtension } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { fetchFeed } from './feeds.js';
 import { MAX_CLOCKS, validTimeZone } from './clocks.js';
@@ -54,6 +54,7 @@ export function initSettingsUI(getSettings, onChange) {
   const form = $('#settings-form');
   const el = (name) => form.elements.namedItem(name);
   let s;
+  if (isExtension) $('#app-version').textContent = `Version ${chrome.runtime.getManifest().version}`;
 
   async function commit(next) {
     const changed = new Set(Object.keys(next).filter((k) => JSON.stringify(next[k]) !== JSON.stringify(s[k])));

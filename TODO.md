@@ -29,16 +29,19 @@ Released 1 December 2026.
 
 ## Release 2: top bar (0.5.0) - medium, layout only
 
-- [ ] **Links across the top:** use the full width between the search box and the weather.
+- [x] **Links across the top:** use the full width between the search box and the weather.
   - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running.
   - Links always stay beside the search box, never under it. If they don't fit, they span more than one line.
   - News Feeds and Notes don't move when they do: they stay directly under the search box.
   - Clicking the search box widens it (200 to 380px), so the links reflow beside it. If that looks jumpy, widen it less.
-- [ ] **Link limits:** up to 10 links, with names up to 20 characters.
+- [x] **Link limits:** up to 10 links, with names up to 20 characters.
   - The + button is hidden or says why at 10.
   - Nothing already saved is lost: longer names are shortened on screen only, and extra links are kept. The same goes for imported backups.
   - Names made from the website address follow the limit too.
-- [ ] **Timer countdown below the links:** centred on the page, and clear of the links, world clocks and open panels.
+- [x] **Version in Settings:** show the running version at the top of Settings.
+- [x] **Timer countdown below the links:** centred on the page, and clear of the links, world clocks and open panels.
+
+Built and passing the automated checks. Waiting for a try by hand.
 
 **Test:** 0, 1, 5, 10 and more than 10 links, long names, search box focused, timer on and off, wide to narrow windows, news panel open, dragging links across two lines, Notes and Weather still opening in the right place.
 

@@ -15,24 +15,10 @@
   <main class="app">
     <header class="top">
       <div class="top-left">
-        <div class="top-row">
         <form id="search" class="search" autocomplete="off" role="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input id="search-input" type="search" placeholder="Search" aria-label="Search the web">
         </form>
-        <div id="links" class="links">
-          <nav id="links-list" class="links-list" aria-label="Quick links"></nav>
-          <button id="add-link" class="icon-btn small" type="button" title="Add a quick link" aria-label="Add a quick link">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-          <form id="link-form" class="popover pop-below-left" hidden autocomplete="off">
-            <h2 class="pop-title">Add a quick link</h2>
-            <input id="link-url" class="pop-input" placeholder="Website, e.g. bbc.co.uk" spellcheck="false" required>
-            <input id="link-name" class="pop-input" placeholder="Name (optional)" maxlength="30">
-            <button class="btn" type="submit">Add link</button>
-          </form>
-        </div>
-        </div>
         <div id="news-menu" class="news-menu">
           <button id="news-menu-btn" class="side-btn" type="button" aria-expanded="false" aria-controls="news-flyout">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -73,6 +59,19 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <div id="links" class="links">
+        <nav id="links-list" class="links-list" aria-label="Quick links"></nav>
+        <button id="add-link" class="icon-btn small" type="button" title="Add a quick link" aria-label="Add a quick link">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <form id="link-form" class="popover pop-below-left" hidden autocomplete="off">
+          <h2 class="pop-title">Add a quick link</h2>
+          <input id="link-url" class="pop-input" placeholder="Website, e.g. bbc.co.uk" spellcheck="false" required>
+          <input id="link-name" class="pop-input" placeholder="Name (optional)" maxlength="20">
+          <button class="btn" type="submit">Add link</button>
+        </form>
       </div>
 
       <button id="timer-pill" class="timer-pill" type="button" hidden></button>
@@ -169,6 +168,7 @@
     <form id="settings-form" method="dialog">
       <header class="settings-head">
         <h2>Settings</h2>
+        <span id="app-version" class="app-version"></span>
         <a class="settings-help" href="help.html" target="_blank">Help &amp; FAQ</a>
         <button class="icon-btn small" value="close" aria-label="Close settings" autofocus>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

@@ -101,6 +101,18 @@ export function layout() {
     notes.style.setProperty('--room', px(Math.max(200, innerHeight - button.bottom - 22)));
   }
 
+  // Weather drops below any links that would be under it
+  const weatherPanel = $('#weather-panel');
+  if (visible(weatherPanel)) {
+    weatherPanel.style.top = '';
+    const p = weatherPanel.getBoundingClientRect();
+    const under = [...document.querySelectorAll('.link-chip, #add-link')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width && r.right > p.left);
+    const lowest = Math.max(0, ...under.map((r) => r.bottom)) + 6;
+    if (lowest > p.top) weatherPanel.style.top = px(lowest - $('#weather').getBoundingClientRect().top);
+  }
+
   // To-do sits at the bottom right
   const todo = $('#todo-panel');
   if (!visible(todo)) return;
@@ -129,6 +141,6 @@ export function layout() {
 
 export function watchLayout() {
   const observer = new ResizeObserver(() => layout());
-  for (const sel of ['.app', '#notes-panel', '#todo-panel', '#weather-panel', '.top']) observer.observe($(sel));
+  for (const sel of ['.app', '#notes-panel', '#todo-panel', '#weather-panel', '.top', '#links']) observer.observe($(sel));
   window.addEventListener('resize', layout);
 }

@@ -1,6 +1,7 @@
 // Minimal drag-to-reorder for a list of elements with data-id attributes.
-// onReorder receives the ids in their new order.
-export function makeSortable(container, itemSelector, onReorder) {
+// onReorder receives the ids in their new order. Lists that run across the page are
+// spotted from their layout, or can say so (needed for display: contents).
+export function makeSortable(container, itemSelector, onReorder, { across = false } = {}) {
   let dragged = null;
 
   container.addEventListener('dragstart', (e) => {
@@ -18,7 +19,7 @@ export function makeSortable(container, itemSelector, onReorder) {
     if (!over || over === dragged) return;
     const rect = over.getBoundingClientRect();
     const cs = getComputedStyle(container);
-    const horizontal = cs.display.includes('flex') && cs.flexDirection.startsWith('row');
+    const horizontal = across || cs.display.includes('flex') && cs.flexDirection.startsWith('row');
     const after = horizontal ? e.clientX > rect.left + rect.width / 2 : e.clientY > rect.top + rect.height / 2;
     if (after) over.after(dragged);
     else over.before(dragged);

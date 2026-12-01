@@ -4,7 +4,13 @@ import { $, h, svgIcon, ICONS, safeUrl } from './dom.js';
 import { popover } from './popover.js';
 import { makeSortable } from './sortable.js';
 
+const MAX_LINKS = 10;
+const MAX_NAME = 20;
+
 let links = [];
+
+// Names saved before the limit are shortened on screen only
+const label = (l) => (l.title.length > MAX_NAME ? `${l.title.slice(0, MAX_NAME - 1)}…` : l.title);
 
 function faviconUrl(url) {
   if (isExtension) {
@@ -28,7 +34,7 @@ function normalise(input) {
 function defaultName(url) {
   const host = new URL(url).hostname.replace(/^www\./, '');
   const name = host.split('.')[0];
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, MAX_NAME);
 }
 
 async function save(next) {
@@ -44,13 +50,18 @@ function render() {
       const icon = h('img', { src: faviconUrl(l.url), alt: '', width: 16, height: 16 });
       icon.addEventListener('error', () => icon.remove());
       return h('div', { class: 'link-chip', 'data-id': l.id, draggable: 'true' },
-        h('a', { href: l.url, title: l.url }, icon, h('span', {}, l.title)),
+        h('a', { href: l.url, title: label(l) === l.title ? l.url : `${l.title}\n${l.url}` }, icon, h('span', {}, label(l))),
         h('button', {
           type: 'button', class: 'link-remove', title: `Remove ${l.title}`, 'aria-label': `Remove ${l.title}`,
           onclick: () => save(links.filter((x) => x.id !== l.id)),
         }, svgIcon(ICONS.close)));
     })
   );
+  $('#link-url').setCustomValidity('');
+  const full = links.length >= MAX_LINKS;
+  const add = $('#add-link');
+  add.disabled = full;
+  add.title = full ? `You can have up to ${MAX_LINKS} links. Remove one to add another.` : 'Add a quick link';
 }
 
 export async function initLinks() {
@@ -61,6 +72,11 @@ export async function initLinks() {
   const pop = popover($('#add-link'), form, { onOpen: () => $('#link-url').focus() });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (links.length >= MAX_LINKS) { // filled up from another tab
+      $('#link-url').setCustomValidity(`You can have up to ${MAX_LINKS} links`);
+      $('#link-url').reportValidity();
+      return;
+    }
     const url = normalise($('#link-url').value);
     if (!url) {
       $('#link-url').setCustomValidity('Enter a website address, e.g. bbc.co.uk');
@@ -76,7 +92,7 @@ export async function initLinks() {
 
   makeSortable($('#links-list'), '.link-chip', (ids) => {
     save(ids.map((id) => links.find((l) => l.id === id)).filter(Boolean));
-  });
+  }, { across: true });
 
   onSyncChange((changes) => {
     if (changes.links) {
