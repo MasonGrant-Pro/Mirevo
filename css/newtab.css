@@ -477,7 +477,7 @@ body:has(#todo-panel:not([hidden])) .timer-panel { background: rgba(22,24,31,0.4
 /* Padding rather than margin, so the pointer never leaves the menu on the way across */
 .news-flyout { position: absolute; left: 100%; top: 0; z-index: 900; display: flex; align-items: flex-start; gap: 6px; padding-left: 8px; text-shadow: none; }
 .news-feeds, .news-stories {
-  background: rgba(22,24,31,0.86); backdrop-filter: blur(20px) saturate(1.2);
+  background: rgba(22,24,31,0.6); backdrop-filter: blur(7px); /* frosted, like the timer */
   border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 16px 50px rgba(0,0,0,0.4);
   max-height: calc(100vh - 90px); overflow-y: auto; scrollbar-width: thin;
 }

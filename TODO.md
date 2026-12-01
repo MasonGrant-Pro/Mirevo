@@ -41,6 +41,7 @@ Released 1 December 2026.
 - [x] **Timer countdown below the links:** centred on the page, and clear of the links, world clocks and open panels.
 - [x] **Keep the running timer:** picking another mode only looks at it. The active timer carries on until it's paused, reset or another is started.
 - [x] **Timer panel:** see-through background, centred on the timer icon.
+- [x] **News Feeds pop-outs:** the same frosted look as the timer. The news side panel stays as it is.
 
 Built and passing the automated checks. Waiting for a try by hand.
 

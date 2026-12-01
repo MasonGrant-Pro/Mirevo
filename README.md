@@ -218,7 +218,7 @@ The version you're running is shown at the top of Settings.
 - Up to eight quick links, showing the first 15 characters of each name. Hover for the full name.
 - The focus timer's countdown sits below the links.
 - Looking at another timer mode no longer stops the one that's running.
-- The focus timer panel is see-through and centred on its icon.
+- The focus timer panel is see-through and centred on its icon, and the News Feeds pop-outs have the same frosted look.
 - The version number is shown in Settings.
 
 ### 0.4.1 (1 December 2026)
