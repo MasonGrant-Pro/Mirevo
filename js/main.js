@@ -8,7 +8,7 @@ import { initWeather, refreshWeather } from './weather.js';
 import { initLinks } from './links.js';
 import { initTodo, renderTodo } from './todo.js';
 import { initNewsMenu, resetNewsMenu } from './newsmenu.js';
-import { loadPanels, refreshPanels, watchLayout } from './panels.js';
+import { loadPanels, refreshPanels, watchLayout, initNotesResize } from './panels.js';
 import { renderClocks } from './clocks.js';
 import { initNotes } from './notes.js';
 import { initTimer, renderTimer } from './timer.js';
@@ -254,6 +254,7 @@ async function start() {
   initNotes(() => settings);
   initTimer(() => settings);
   initWeather(() => settings, (section) => settingsUI.open(section));
+  initNotesResize();
   watchLayout();
 
   // Keep several open tabs in step (focus/name changed in another tab).

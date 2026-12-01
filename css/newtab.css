@@ -515,10 +515,25 @@ body:has(#todo-panel:not([hidden])) .timer-panel { background: rgba(22,24,31,0.4
 
 /* ---------- Notes ---------- */
 .notes-menu { position: relative; }
-/* Narrow enough to clear the main clock. --room is the space below it, from panels.js */
-.notes-panel { left: 0; top: calc(100% + 6px); width: clamp(360px, 50vw - 260px, 620px); max-width: calc(100vw - 48px); height: min(440px, var(--room, 440px)); padding: 0; display: grid; grid-template-columns: minmax(150px, 32%) 1fr; overflow: hidden; }
-@media (min-width: 901px) { body.news-open .notes-panel { max-width: calc(100vw - var(--news-w) - 48px); } }
-.notes-side { display: flex; flex-direction: column; min-height: 0; padding: 12px 8px; border-right: 1px solid var(--line); }
+/* Sized by panels.js */
+.notes-panel { left: 0; top: calc(100% + 6px); max-width: none; padding: 0; display: grid; grid-template-columns: var(--side, 150px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); overflow: clip; }
+.notes-panel.list-only { grid-template-columns: minmax(0, 1fr); }
+.notes-panel.list-only .notes-side { border-right: 0; }
+.notes-panel.list-only .notes-divider { display: none; }
+.notes-divider, .notes-right, .notes-bottom, .notes-corner { position: absolute; z-index: 1; touch-action: none; outline: none; }
+.notes-divider { left: calc(var(--side) - 5px); top: 0; bottom: 0; width: 9px; cursor: col-resize; }
+.notes-right { right: 0; top: 0; bottom: 14px; width: 5px; cursor: ew-resize; }
+.notes-bottom { left: 0; right: 14px; bottom: 0; height: 6px; cursor: ns-resize; }
+.notes-corner { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+/* A line shows on the edge you're about to drag */
+.notes-divider::after, .notes-right::after, .notes-bottom::after { content: ''; position: absolute; background: var(--accent); opacity: 0; transition: opacity 0.15s ease; }
+.notes-divider::after { left: 4px; top: 0; bottom: 0; width: 1px; }
+.notes-right::after { right: 0; top: 0; bottom: 0; width: 2px; }
+.notes-bottom::after { left: 0; right: 0; bottom: 0; height: 2px; }
+.notes-divider:hover::after, .notes-right:hover::after, .notes-bottom:hover::after,
+.notes-divider:active::after, .notes-right:active::after, .notes-bottom:active::after,
+.notes-divider:focus-visible::after, .notes-right:focus-visible::after, .notes-bottom:focus-visible::after { opacity: 0.8; }
+.notes-side { min-width: 0; display: flex; flex-direction: column; min-height: 0; padding: 12px 8px; border-right: 1px solid var(--line); }
 .notes-side .pop-head { padding: 0 2px 0 8px; margin-bottom: 6px; }
 .notes-side .pop-note { padding: 0 8px; }
 .note-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; scrollbar-width: thin; }

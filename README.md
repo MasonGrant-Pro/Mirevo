@@ -21,7 +21,7 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **Daily focus:** write down the one thing that matters today, then tick it off. It resets every morning.
 - **Focus timer:** Pomodoro-style focus and break sessions (25/5/15 minutes by default; every fourth break is a long one). The countdown shows at the top of the page and in the tab title, stays in step across all tabs, and sends a desktop notification when time's up, even if no Mirevo tab is open.
 - **To-do list:** tasks split into tabs (Personal and Work to start with; add, rename, reorder or delete them, up to five). Each task has a high, medium or low priority. Click a task's name to edit it (pencil), move it to another tab, change its priority and see when it was added. Sort by priority or drag into your own order. Priorities can be switched off.
-- **Notes:** plain-text notes that save as you type. Drag them into your own order and pin the important ones to the top.
+- **Notes:** plain-text notes that save as you type. Drag them into your own order and pin the important ones to the top. Resize the panel, or hide the note to leave just the list.
 - **World clocks:** up to six cities in a row above the main clock, marked when it's already tomorrow or still yesterday there.
 - **Weather:** current conditions in the corner, and a 5-day forecast with rain chance when you click. Click a day for the hour-by-hour view, with a link to the full forecast. Uses your location, or a town you choose.
 - **Quick links:** a row of your favourite sites, with icons, across the top of the page. Up to eight; drag to reorder.
@@ -92,7 +92,7 @@ In **Settings → World clocks**, start typing a city and pick it from the list.
 
 ### Notes
 
-Click **Notes** in the top-left corner, under News Feeds. Drag notes in the list to reorder them. Click the pin beside a note's title to keep it at the top of the list; pinned notes can be reordered among themselves. Like everything else in Mirevo, notes stay on the computer you write them on. Use a backup to copy them to another.
+Click **Notes** in the top-left corner, under News Feeds. Drag notes in the list to reorder them. Click the pin beside a note's title to keep it at the top of the list; pinned notes can be reordered among themselves. Click the note that's showing to hide it and leave just the list. Drag the bottom, right edge or corner to resize the panel, or the line between the list and the note. Like everything else in Mirevo, notes stay on the computer you write them on. Use a backup to copy them to another.
 
 ### Backup
 
@@ -211,6 +211,14 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 ## Version history
 
 The version you're running is shown at the top of Settings.
+
+### 0.7.0 (2 December 2026)
+
+- Click the note that's showing to hide it and leave just the list.
+- Notes reopens as you left it, including in new tabs.
+- Drag the edges of Notes to resize it, and the line between the list and the note.
+- Notes makes room when To-do or Weather opens.
+- Hover a note in the list for its full title.
 
 ### 0.6.0 (1 December 2026)
 

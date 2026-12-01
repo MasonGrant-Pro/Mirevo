@@ -66,16 +66,18 @@ Released 1 December 2026.
 
 ## Release 4: notes window (0.7.0) - large, layout
 
-- [ ] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
-- [ ] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
-- [ ] **Resize:** drag the bottom edge to change the height, the right edge to change the width, or the corner for both.
+- [x] **Hide the note body:** clicking the selected note in the list hides the body and leaves just the list. Clicking any note shows its body again.
+- [x] **Remember it:** the Notes button still shows and hides the whole widget. It reopens as it was left: list only, or list and the selected note. Also in new tabs.
+- [x] **Resize:** drag the bottom edge to change the height, the right edge to change the width, or the corner for both.
   - The size is remembered, including in new tabs. With the body hidden, the widget narrows to the list; showing the body brings the width back.
   - It can't go smaller than is usable. It may cover the clock, but never another open panel.
   - Height: down to the bottom of the screen at most.
   - Width: up to the To-do or Weather panel, whichever comes further left, with a gap. With neither open, up to about the timer button.
-- [ ] **Divider:** drag the line between the list and the note to change how wide each is. It's remembered, and neither side gets too small to use.
-- [ ] **Full title on hover:** hovering a note in the list shows its full title in a tooltip.
-- [ ] **Make room:** opening To-do or Weather narrows Notes to leave a gap. Closing them gives back the width you chose. (In a window too narrow for both, they may overlap as now.)
+- [x] **Divider:** drag the line between the list and the note to change how wide each is. It's remembered, and neither side gets too small to use.
+- [x] **Full title on hover:** hovering a note in the list shows its full title in a tooltip.
+- [x] **Make room:** opening To-do or Weather narrows Notes to leave a gap. Closing them gives back the width you chose. (In a window too narrow for both, they may overlap as now.)
+
+Built and passing the automated checks. Waiting for a try by hand.
 
 **Test:** hide and show with unsaved typing, delete the selected note, reopen in new tabs, resize then use a smaller window, all panels open together, news panel open, short and narrow windows.
 

@@ -4,6 +4,7 @@ import { local, onStorageChange } from './store.js';
 import { $ } from './dom.js';
 
 const NAMES = ['notes', 'todo', 'weather'];
+const SIZE = 'notesSize'; // the Notes size you chose: { w, h, side }
 const KEY = 'panel:'; // one item each, so two tabs never overwrite each other's change
 
 const on = Object.fromEntries(NAMES.map((n) => [n, false]));
@@ -13,9 +14,14 @@ let front = 30;
 export const isOn = (name) => on[name];
 
 export async function loadPanels() {
-  const saved = await local.get(NAMES.map((n) => KEY + n));
+  const saved = await local.get([...NAMES.map((n) => KEY + n), SIZE]);
+  readSize(saved[SIZE]);
   for (const n of NAMES) on[n] = saved[KEY + n] === true;
   onStorageChange('local', (changes) => {
+    if (changes[SIZE] && !resizing) {
+      readSize(changes[SIZE].newValue);
+      layout();
+    }
     for (const n of NAMES) {
       const change = changes[KEY + n];
       if (!change || on[n] === (change.newValue === true)) continue;
@@ -91,15 +97,7 @@ const visible = (el) => !!el && el.getClientRects().length > 0;
 const px = (n) => `${Math.round(n)}px`;
 
 export function layout() {
-  const dock = $('#dock');
   const app = $('.app').getBoundingClientRect();
-
-  // Notes sits under its button, as tall as the window allows
-  const notes = $('#notes-panel');
-  if (visible(notes)) {
-    const button = $('#toggle-notes').getBoundingClientRect();
-    notes.style.setProperty('--room', px(Math.max(200, innerHeight - button.bottom - 22)));
-  }
 
   // Weather drops below any links that would be under it
   const weatherPanel = $('#weather-panel');
@@ -113,11 +111,18 @@ export function layout() {
     if (lowest > p.top) weatherPanel.style.top = px(lowest - $('#weather').getBoundingClientRect().top);
   }
 
-  // To-do sits at the bottom right
+  layoutTodo(app);
+  layoutNotes(); // last, so it makes room for the others
+}
+
+function layoutTodo(app) {
+  const dock = $('#dock');
   const todo = $('#todo-panel');
   if (!visible(todo)) return;
+  // However wide Notes is dragged, To-do gets at least what it has beside Notes' usual width
   const full = app.width - 2 * EDGE;
-  const besideNotes = visible(notes) ? app.right - EDGE - notes.getBoundingClientRect().right - GAP : full;
+  const notes = $('#notes-panel');
+  const besideNotes = visible(notes) ? app.right - EDGE - notes.getBoundingClientRect().left - usualWidth() - GAP : full;
   const bottom = dock.parentElement.getBoundingClientRect().bottom - 48;
   const weather = $('#weather-panel');
   let room = bottom - EDGE;
@@ -137,6 +142,108 @@ export function layout() {
   const below = bottom - c.bottom - GAP;
   if (t.left < c.right && t.right > c.left && below >= TODO_ROOM) todoRoom = Math.min(room, below);
   todo.style.maxHeight = px(todoRoom);
+}
+
+/* ---------- Notes: size, divider and making room ---------- */
+
+const LIST_LEAST = 120;
+const BODY_LEAST = 230;
+const HEIGHT_LEAST = 200;
+const between = (v, low, high) => Math.max(low, Math.min(high, v));
+
+let size = {};
+let resizing = false;
+
+function readSize(saved) {
+  const n = (v) => (Number.isFinite(v) && v > 0 ? v : null);
+  size = { w: n(saved?.w), h: n(saved?.h), side: n(saved?.side) };
+}
+
+const listOnly = () => $('#notes-panel').classList.contains('list-only');
+
+// Narrow enough to clear the main clock
+const usualWidth = () => between(innerWidth / 2 - 260, 360, 620);
+
+function notesLimits() {
+  const panel = $('#notes-panel').getBoundingClientRect();
+  const top = $('#toggle-notes').getBoundingClientRect().bottom + 6;
+  const inTheWay = ['#todo-panel', '#weather-panel'].map((s) => $(s)).filter(visible);
+  // With neither open, up to the timer button (or whichever is first at the bottom right)
+  if (!inTheWay.length) inTheWay.push(...[...document.querySelectorAll('.controls > .icon-btn')].filter(visible).slice(0, 1));
+  const app = $('.app').getBoundingClientRect();
+  const right = Math.min(app.right - EDGE + GAP, ...inTheWay.map((el) => el.getBoundingClientRect().left)) - GAP;
+  // On a very narrow window there isn't room for both, so they may overlap, but nothing goes off screen
+  const least = Math.min(LIST_LEAST + BODY_LEAST, innerWidth - panel.left - EDGE);
+  return { w: Math.max(least, right - panel.left), h: Math.max(HEIGHT_LEAST, innerHeight - top - 16) };
+}
+
+function layoutNotes() {
+  const panel = $('#notes-panel');
+  if (!visible(panel)) return;
+  const max = notesLimits();
+  const w = between(size.w ?? usualWidth(), Math.min(LIST_LEAST + BODY_LEAST, max.w), max.w);
+  const side = between(size.side ?? Math.max(150, w * 0.32), LIST_LEAST, Math.max(LIST_LEAST, w - BODY_LEAST));
+  panel.style.setProperty('--side', px(side));
+  panel.style.width = px(listOnly() ? side : w);
+  panel.style.height = px(between(size.h ?? 440, Math.min(HEIGHT_LEAST, max.h), max.h));
+}
+
+// Drag a handle (or use the arrow keys on it) to change the size
+function resizer(sel, { x, y, divider }) {
+  const handle = $(sel);
+  let from = null;
+
+  const start = () => {
+    const p = $('#notes-panel').getBoundingClientRect();
+    return { w: p.width, h: p.height, side: $('.notes-side').getBoundingClientRect().width };
+  };
+  const apply = (s, dx, dy) => {
+    const max = notesLimits();
+    if (divider) {
+      size.side = between(s.side + dx, LIST_LEAST, s.w - BODY_LEAST);
+    } else if (x && listOnly()) {
+      size.side = between(s.w + dx, LIST_LEAST, max.w - BODY_LEAST);
+    } else if (x) {
+      size.w = between(s.w + dx, LIST_LEAST + BODY_LEAST, max.w);
+    }
+    if (y) size.h = between(s.h + dy, HEIGHT_LEAST, max.h);
+    layout();
+  };
+  const keep = () => local.set({ [SIZE]: size });
+
+  handle.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    from = { ...start(), x: e.clientX, y: e.clientY };
+    resizing = true;
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (from) apply(from, e.clientX - from.x, e.clientY - from.y);
+  });
+  const end = (e) => {
+    if (!from) return;
+    const moved = e.clientX !== from.x || e.clientY !== from.y;
+    from = null;
+    resizing = false;
+    if (moved) keep();
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
+  handle.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] }[e.key];
+    if (!step || (step[0] && !x && !divider) || (step[1] && !y)) return;
+    e.preventDefault();
+    apply(start(), ...step);
+    keep();
+  });
+}
+
+export function initNotesResize() {
+  resizer('#notes-divider', { divider: true });
+  resizer('#notes-right', { x: true });
+  resizer('#notes-bottom', { y: true });
+  resizer('#notes-corner', { x: true, y: true });
 }
 
 export function watchLayout() {

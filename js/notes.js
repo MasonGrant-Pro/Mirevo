@@ -8,11 +8,12 @@
 // Chrome's sync storage caps each item at 8 KB and everything at 100 KB.
 import { local, localByPrefix, onStorageChange } from './store.js';
 import { $, h, svgIcon, ICONS, timeAgo } from './dom.js';
-import { togglePanel } from './panels.js';
+import { togglePanel, layout } from './panels.js';
 import { makeSortable } from './sortable.js';
 
 const PREFIX = 'note:';
 const ORDER = 'noteOrder';
+const OPEN = 'noteOpen'; // the note that was showing, or null for just the list
 const SAVE_DELAY = 400;
 
 let notes = new Map(); // id -> { id, text, created, updated }
@@ -79,7 +80,8 @@ function focusAt(box, at) {
 // Existing notes open ready to add to; empty ones at the title
 function focusNote() {
   const n = notes.get(activeId);
-  if (n?.text.trim()) focusAt($('#note-text'), $('#note-text').value.length);
+  if (!n) return;
+  if (n.text.trim()) focusAt($('#note-text'), $('#note-text').value.length);
   else $('#note-title').focus();
 }
 
@@ -122,7 +124,7 @@ function renderList() {
   $('#note-list').replaceChildren(
     ...sorted().map((n) =>
       h('li', { class: 'note-row', 'data-id': n.id, 'data-pinned': String(pinned.has(n.id)), draggable: 'true' },
-        h('button', { type: 'button', class: 'note-item', 'aria-current': String(n.id === activeId), onclick: () => select(n.id) },
+        h('button', { type: 'button', class: 'note-item', title: title(n), 'aria-current': String(n.id === activeId), onclick: (e) => e.detail < 2 && select(n.id) },
           h('span', { class: 'note-line' },
             h('span', { class: 'note-title' }, title(n)),
             pinned.has(n.id) && h('span', { class: 'note-pinned', title: 'Pinned' }, svgIcon(ICONS.pin))),
@@ -134,6 +136,8 @@ function renderList() {
 function renderEditor() {
   const n = notes.get(activeId);
   $('#note-editor').hidden = !n;
+  $('#notes-panel').classList.toggle('list-only', !n);
+  layout();
   if (n) fill(n.text);
   describeActive();
   renderFooter();
@@ -153,14 +157,19 @@ function renderFooter() {
   $('#note-status').hidden = confirming;
 }
 
+// Show a note, or (clicking the one that's showing) just the list
 async function select(id) {
-  if (id === activeId) return focusNote();
   await leave();
-  activeId = id;
+  show(id === activeId ? null : id);
   confirming = false;
   renderList();
   renderEditor();
   focusNote();
+}
+
+function show(id) {
+  activeId = id;
+  local.set({ [OPEN]: id });
 }
 
 async function create() {
@@ -168,7 +177,7 @@ async function create() {
   const now = Date.now();
   const n = { id: crypto.randomUUID(), text: '', created: now, updated: now };
   notes.set(n.id, n);
-  activeId = n.id;
+  show(n.id);
   confirming = false;
   renderList();
   renderEditor();
@@ -181,7 +190,7 @@ async function remove() {
   dirty = false;
   confirming = false;
   notes.delete(id);
-  activeId = sorted()[0]?.id || null;
+  show(sorted()[0]?.id || null);
   renderList();
   renderEditor();
   await local.remove(PREFIX + id);
@@ -190,14 +199,15 @@ async function remove() {
 
 export async function initNotes(settingsGetter) {
   for (const n of Object.values(await localByPrefix(PREFIX))) if (n) notes.set(n.id, n);
-  const saved = (await local.get(ORDER))[ORDER];
+  const { [ORDER]: saved, [OPEN]: wasOpen } = await local.get([ORDER, OPEN]);
   readOrder(saved);
+  activeId = wasOpen === null || notes.has(wasOpen) ? wasOpen : sorted()[0]?.id || null;
   if (!saved && notes.size) local.set({ [ORDER]: { order, pinned: [] } }); // so editing one doesn't move it
 
   togglePanel('notes', $('#toggle-notes'), $('#notes-panel'), {
     enabled: () => settingsGetter().show.notes,
     onShow: (byUser) => {
-      if (!notes.has(activeId)) activeId = sorted()[0]?.id || null;
+      if (activeId && !notes.has(activeId)) activeId = sorted()[0]?.id || null;
       renderList();
       renderEditor();
       if (activeId && byUser) focusNote();
