@@ -28,6 +28,7 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine, in a new tab or the same one.
+- **Sync:** sign in to Chrome with the same account on each computer, with sync on, and your settings, feeds, clocks, links, focus and tasks follow you. Notes stay on the computer you write them on.
 - **Backup:** export everything to one file and import it on another computer, or add just its notes.
 - **Help & FAQ:** a built-in guide, linked from the top of Settings.
 - **Panels that stay put:** Notes, Weather and To-do are on/off buttons. What you leave open stays open in other tabs and new ones.
@@ -96,9 +97,24 @@ In **Settings → World clocks**, start typing a city and pick it from the list.
 
 Click **Notes** in the top-left corner, under News Feeds. Drag notes in the list to reorder them. Click the pin beside a note's title to keep it at the top of the list; pinned notes can be reordered among themselves. Click the note that's showing to hide it and leave just the list. Drag the bottom, right edge or corner to resize the panel, or the line between the list and the note. Notes stay on the computer you write them on. Use a backup to copy them to another.
 
+### Sync
+
+Chrome does the syncing, through your own Google account; Mirevo has no server. On each computer, install Mirevo 0.8.0 or later and sign in to Chrome with the same account, with sync turned on for extensions. A change can take a little while to arrive.
+
+| Syncs | Stays on each computer |
+|---|---|
+| Settings, including feeds and clocks | Notes, with their order and pins |
+| Quick links | Which panels are open, and the size of Notes |
+| Tasks and tabs | The running focus timer |
+| Daily focus | Cached photos, weather and news |
+
+If you use an Unsplash key, it's saved with your settings, so it syncs too.
+
+To take Mirevo off one computer but keep it on others, turn it off there rather than removing it: removing it may clear the synced data everywhere.
+
 ### Backup
 
-From 0.8.0 Mirevo has the same ID on every computer, so if you're signed in to Chrome with sync on, Chrome may carry your settings, focus, links and tasks between them. That hasn't been tested yet, so keep using backups. Notes always stay on their own computer.
+Sync isn't a backup: a change or deletion on one computer reaches the others. Export now and then, and use a backup to move your notes.
 
 **Settings → Backup → Export** saves your settings, feeds, clocks, links, focus, tasks and notes (with their order and pins) to one JSON file. Your Unsplash key is left out. The file isn't encrypted, so keep it private.
 
