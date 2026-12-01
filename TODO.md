@@ -44,6 +44,14 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, 
 - [ ] **Open searches in a new tab:** when Settings is set to open links in a new tab, searches from the search box should too. Otherwise they stay in the same tab.
 - [ ] Update the setting's label, README and Help to mention searches.
 
+### Quick links and timer (added 1 Dec 2026)
+
+- [ ] **Links across the top:** let the links use the full width between the search box and the weather.
+  - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running. When they don't fit, the whole group drops below the search box.
+  - If there are still too many to fit, only the extra links go on a second line, beside the search box rather than under it.
+  - Check with the search box focused (it grows), long link names, narrow windows and the news panel open.
+- [ ] **Timer countdown below the links:** still centred on the page, and clear of the links, world clocks and open panels.
+
 ## End of the session: fixed ID and folder rename
 
 Do these together, after the feedback above is merged and tested, so there's only one export and import.
