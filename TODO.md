@@ -48,8 +48,14 @@ Then merge, tag the release (e.g. `v0.5.0`) so there's a version to go back to, 
 
 - [ ] **Links across the top:** let the links use the full width between the search box and the weather.
   - Cause: the top bar is three columns (`1fr auto 1fr`), so the links only get about half the page, even with no timer running. When they don't fit, the whole group drops below the search box.
-  - If there are still too many to fit, only the extra links go on a second line, beside the search box rather than under it.
-  - Check with the search box focused (it grows), long link names, narrow windows and the news panel open.
+  - Links always stay beside the search box, never under it. If they don't fit, they span more than one line.
+  - Clicking the search box makes it wider (200 to 380px), so the links must reflow smoothly beside it.
+  - The timer, world clocks and panels must allow for more than one line of links.
+  - Check with long link names, 10 links, narrow windows and the news panel open.
+- [ ] **Link limits:** up to 10 links, with names up to 20 characters.
+  - The + button is hidden or says why at 10.
+  - Nothing already saved is lost: longer names are shortened on screen only, and extra links are kept. The same goes for imported backups.
+  - Names made from the website address follow the limit too.
 - [ ] **Timer countdown below the links:** still centred on the page, and clear of the links, world clocks and open panels.
 
 ## End of the session: fixed ID and folder rename
