@@ -43,7 +43,7 @@ Released 1 December 2026.
 - [x] **Timer panel:** see-through background, centred on the timer icon.
 - [x] **News Feeds pop-outs:** the same frosted look as the timer. The news side panel stays as it is.
 
-Built and passing the automated checks. Waiting for a try by hand.
+Released 1 December 2026.
 
 **Test:** 0, 1, 5, 8 and more than 8 links, long names, search box focused, timer on and off, wide to narrow windows, news panel open, dragging links across two lines, Notes and Weather still opening in the right place.
 
