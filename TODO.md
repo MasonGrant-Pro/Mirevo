@@ -55,6 +55,7 @@ Released 1 December 2026.
 - [x] **Pin:** a pin button at the right-hand end of the note's header line pins it to the top of the list.
   - Several notes can be pinned, and pinned notes can be reordered among themselves.
   - Pinned notes show a small pin in the list.
+- [x] **Title as a heading:** the title line in the note is larger and bold. Notes are saved as before.
 - [x] Keep the order and pins apart from the notes' text, so going back to an older version still shows every note.
 - [x] Reorders and pins reach other open tabs, without disturbing a note being typed.
 - [x] Backups include the order and pins. Older backups still import.

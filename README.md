@@ -216,6 +216,7 @@ The version you're running is shown at the top of Settings.
 
 - Drag notes into your own order. Editing a note no longer moves it.
 - Pin notes to the top of the list.
+- A note's title stands out as a heading.
 - Backups include the order and pins.
 
 ### 0.5.0 (1 December 2026)
