@@ -3,7 +3,7 @@
 ## How changes are released
 
 - `main` is the public, working copy. `dev` is where new work happens.
-- On this Mac, `Momentum Replica` stays on `main` (the copy used every day) and `Mirevo-dev` is on `dev`.
+- On this Mac, `Mirevo-live` stays on `main` (the copy used every day) and `Mirevo-dev` is on `dev`.
 
 Releases are small: one group below at a time, in order. Build it, test it, merge it and tag it before starting the next.
 
@@ -95,6 +95,6 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [x] Test syncing on two computers, then update the README and Help.
   - [x] A second computer signed in to the same account picked up the first one's settings without an import.
   - [x] A change on either computer reaches the other.
-- [ ] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
+- [x] Rename the `Momentum Replica` folder to `Mirevo-live`, run `git worktree repair`, and load it in Chrome again.
 
 **Test:** keep the backup files and the old version until everything is confirmed.
