@@ -109,7 +109,7 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [x] `scripts/package.sh` builds the store zip.
 - [ ] Try it by hand in a separate Chrome profile: add a feed and allow it (prompt seen), add one and decline, remove one.
 - [x] Merge into `main`, so the privacy policy's link works, then tag `v0.9.0`.
-- [ ] First upload, checking the item keeps the ID `oipbimdacbacjmgcjilaanoeaafpklco`.
+- [x] First upload, checking the item keeps the ID `oipbimdacbacjmgcjilaanoeaafpklco`.
 - [x] Submit for review (2 December 2026).
 - [ ] Once published: move each computer to the store version, exporting a backup first.
 
