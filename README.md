@@ -24,7 +24,7 @@ Mirevo replaces Chrome's new tab page with a full-screen photo, the time, one th
 - **Notes:** plain-text notes that save as you type.
 - **World clocks:** up to six cities in a row above the main clock, marked when it's already tomorrow or still yesterday there.
 - **Weather:** current conditions in the corner, and a 5-day forecast with rain chance when you click. Click a day for the hour-by-hour view, with a link to the full forecast. Uses your location, or a town you choose.
-- **Quick links:** a row of your favourite sites, with icons, across the top of the page. Up to ten; drag to reorder.
+- **Quick links:** a row of your favourite sites, with icons, across the top of the page. Up to eight; drag to reorder.
 - **News:** hover the News Feeds button under the search box to list your feeds, then hover a feed for its top stories and when each was published. A side panel shows every feed at once. Works with any RSS or Atom feed. Add, rename, reorder or remove feeds in Settings. Results are cached and refresh every 20 minutes.
 - **Quote of the day:** a short quote at the bottom of the page. Click it for another.
 - **Search:** searches with your default search engine, in a new tab or the same one.
@@ -78,11 +78,11 @@ Chrome's storage limits allow about 500 tasks in total. If Chrome refuses a save
 
 ### Quick links
 
-Click **+** next to the search box and enter a website (e.g. `bbc.co.uk`). The name is optional, up to 20 characters. You can have up to ten links, and they run onto more lines if they need to. Hover a link to remove it, or drag links to reorder them. Icons come from Chrome's own favicon cache, so a site you've never visited may show a plain icon until you've been there.
+Click **+** next to the search box and enter a website (e.g. `bbc.co.uk`). The name is optional. You can have up to eight links, and they run onto more lines if they need to. The first 15 characters of each name are shown; hover for the full name and address. Hover a link to remove it, or drag links to reorder them. Icons come from Chrome's own favicon cache, so a site you've never visited may show a plain icon until you've been there.
 
 ### Focus timer
 
-Click the stopwatch in the bottom-right corner. Choose **Focus**, **Short break** or **Long break**, then **Start**. You can change the lengths in **Settings → Focus timer**.
+Click the stopwatch in the bottom-right corner. Choose **Focus**, **Short break** or **Long break**, then **Start**. You can look at the other modes while a timer is active; it's only replaced if you start another. You can change the lengths in **Settings → Focus timer**.
 
 When a session ends you'll hear a chime (in the tab you're looking at) and get a desktop notification. Click the notification to open a new tab. If notifications don't appear on a Mac, allow them for Google Chrome in **System Settings → Notifications**.
 
@@ -215,8 +215,10 @@ The version you're running is shown at the top of Settings.
 ### 0.5.0 (1 December 2026)
 
 - Quick links run across the top of the page, beside the search box, onto more than one line if needed.
-- Up to ten quick links, with names up to 20 characters.
+- Up to eight quick links, showing the first 15 characters of each name. Hover for the full name.
 - The focus timer's countdown sits below the links.
+- Looking at another timer mode no longer stops the one that's running.
+- The focus timer panel is see-through and centred on its icon.
 - The version number is shown in Settings.
 
 ### 0.4.1 (1 December 2026)

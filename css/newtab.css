@@ -288,7 +288,6 @@ body.news-open .app { margin-right: var(--news-w); }
 .links { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; position: relative; min-width: 0; min-height: 34px; }
 .links-list { display: contents; }
 #link-form { top: calc(100% + 6px); }
-#add-link:disabled { opacity: 0.35; cursor: default; }
 .link-chip { position: relative; display: flex; align-items: center; border-radius: 8px; }
 .link-chip a {
   display: flex; align-items: center; gap: 7px; padding: 6px 9px; border-radius: 8px;
@@ -442,13 +441,17 @@ body.news-open .app { margin-right: var(--news-w); }
 .todo.just-edited .todo-delete:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 /* ---------- Focus timer ---------- */
-.timer-panel { width: 300px; text-align: center; }
+/* See-through, so what's behind shows it's only temporary. timer.js centres it on its button. */
+.timer-panel { width: 300px; text-align: center; background: rgba(22,24,31,0.7); backdrop-filter: blur(6px); }
+/* Over the to-do list, which is already dark, it can be clearer and still be read on a pale photo */
+body:has(#todo-panel:not([hidden])) .timer-panel { background: rgba(22,24,31,0.42); backdrop-filter: blur(3px); }
 .timer-modes { display: flex; gap: 4px; padding: 3px; background: rgba(255,255,255,0.07); border-radius: 10px; }
 .timer-modes button {
   flex: 1; font: inherit; font-size: 12.5px; color: var(--fg-dim); background: none; border: 0;
   padding: 6px 4px; border-radius: 8px; cursor: pointer;
 }
 .timer-modes button[aria-pressed="true"] { background: rgba(255,255,255,0.16); color: #fff; }
+.timer-modes button.active, .timer-modes button.active[aria-pressed="true"] { color: var(--accent); }
 .timer-mode-label { margin-top: 14px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--fg-dim); }
 .timer-display { font-size: 58px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; margin: 2px 0 10px; }
 .timer-actions { display: flex; justify-content: center; align-items: center; gap: 10px; }

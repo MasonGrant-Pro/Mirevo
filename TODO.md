@@ -34,16 +34,17 @@ Released 1 December 2026.
   - Links always stay beside the search box, never under it. If they don't fit, they span more than one line.
   - News Feeds and Notes don't move when they do: they stay directly under the search box.
   - Clicking the search box widens it (200 to 380px), so the links reflow beside it. If that looks jumpy, widen it less.
-- [x] **Link limits:** up to 10 links, with names up to 20 characters.
-  - The + button is hidden or says why at 10.
+- [x] **Link limits:** up to 8 links, showing the first 15 characters of each name. Hover for the full name.
+  - The + button is hidden at 8.
   - Nothing already saved is lost: longer names are shortened on screen only, and extra links are kept. The same goes for imported backups.
-  - Names made from the website address follow the limit too.
-- [x] **Version in Settings:** show the running version at the top of Settings.
+- [x] **Version in Settings:** head it "Mirevo Settings" and show the running version at the top of Settings.
 - [x] **Timer countdown below the links:** centred on the page, and clear of the links, world clocks and open panels.
+- [x] **Keep the running timer:** picking another mode only looks at it. The active timer carries on until it's paused, reset or another is started.
+- [x] **Timer panel:** see-through background, centred on the timer icon.
 
 Built and passing the automated checks. Waiting for a try by hand.
 
-**Test:** 0, 1, 5, 10 and more than 10 links, long names, search box focused, timer on and off, wide to narrow windows, news panel open, dragging links across two lines, Notes and Weather still opening in the right place.
+**Test:** 0, 1, 5, 8 and more than 8 links, long names, search box focused, timer on and off, wide to narrow windows, news panel open, dragging links across two lines, Notes and Weather still opening in the right place.
 
 ## Release 3: notes list (0.6.0) - medium to large, changes saved data
 

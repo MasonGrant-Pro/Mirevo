@@ -8,9 +8,14 @@ import { ALARM, MODE_LABEL, initialTimer, durationMs, completeTimer, sessionsTod
 let state = initialTimer();
 let getSettings;
 let lastCompletedAt = null;
+let viewing = null; // a mode picked to look at while another one is active
 
 const durations = () => getSettings().timer;
 
+const isActive = () => state.status !== 'idle';
+const shownMode = () => viewing || state.mode;
+
+// Time left on the active timer, or the full length if there isn't one
 function remainingMs() {
   if (state.status === 'running') return Math.max(0, state.endsAt - Date.now());
   if (state.status === 'paused') return state.remaining;
@@ -32,6 +37,7 @@ function schedule() {
 
 async function setState(next) {
   state = next;
+  viewing = null;
   render();
   schedule();
   await local.set({ timer: state });
@@ -39,8 +45,17 @@ async function setState(next) {
 
 const reset = (patch = {}) => setState({ ...state, status: 'idle', endsAt: null, remaining: null, ...patch });
 
+// Looking at another mode leaves the active timer alone; only starting one replaces it.
+function pickMode(mode) {
+  if (!isActive()) return reset({ mode });
+  viewing = mode === state.mode ? null : mode;
+  render();
+}
+
 function startPause() {
-  if (state.status === 'running') {
+  if (viewing) {
+    setState({ ...state, mode: viewing, status: 'running', endsAt: Date.now() + durationMs(viewing, durations()), remaining: null });
+  } else if (state.status === 'running') {
     setState({ ...state, status: 'paused', remaining: state.endsAt - Date.now(), endsAt: null });
   } else {
     setState({ ...state, status: 'running', endsAt: Date.now() + remainingMs(), remaining: null });
@@ -88,24 +103,39 @@ function tick() {
   }
 }
 
+// Centre the panel on its button, as far as the window allows
+function place() {
+  const panel = $('#timer-panel');
+  if (panel.hidden) return;
+  const b = $('#toggle-timer').getBoundingClientRect();
+  const edge = document.documentElement.clientWidth - 8;
+  const left = Math.max(8, Math.min(b.left + b.width / 2 - panel.offsetWidth / 2, edge - panel.offsetWidth));
+  panel.style.right = `${panel.offsetParent.getBoundingClientRect().right - left - panel.offsetWidth}px`;
+}
+
 export function renderTimer() {
   render();
 }
 
 function render() {
+  if (!isActive()) viewing = null;
   const left = fmt(remainingMs());
+  const mode = shownMode();
   const show = getSettings().show.timer;
-  $('#timer-display').textContent = left;
-  $('#timer-mode-label').textContent = MODE_LABEL[state.mode];
+  $('#timer-display').textContent = viewing ? fmt(durationMs(viewing, durations())) : left;
+  $('#timer-mode-label').textContent = MODE_LABEL[mode];
   for (const b of document.querySelectorAll('[data-timer-mode]')) {
-    b.setAttribute('aria-pressed', String(b.dataset.timerMode === state.mode));
+    b.setAttribute('aria-pressed', String(b.dataset.timerMode === mode));
+    b.classList.toggle('active', isActive() && b.dataset.timerMode === state.mode);
   }
-  $('#timer-start').textContent = state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Start';
-  $('#timer-reset').hidden = state.status === 'idle';
+  $('#timer-start').textContent = viewing ? 'Start' : state.status === 'running' ? 'Pause' : state.status === 'paused' ? 'Resume' : 'Start';
+  $('#timer-reset').hidden = !isActive() || !!viewing;
   const n = sessionsToday(state);
-  $('#timer-sessions').textContent = `${n} focus session${n === 1 ? '' : 's'} today`;
+  $('#timer-sessions').textContent = viewing
+    ? `${MODE_LABEL[state.mode]} ${state.status === 'paused' ? 'paused' : 'still running'} · ${left}`
+    : `${n} focus session${n === 1 ? '' : 's'} today`;
 
-  const active = show && state.status !== 'idle';
+  const active = show && isActive();
   const pill = $('#timer-pill');
   pill.hidden = !active;
   if (active) {
@@ -122,7 +152,14 @@ export async function initTimer(settingsGetter) {
   if (timer) state = { ...initialTimer(), ...timer };
   lastCompletedAt = state.completedAt;
 
-  const pop = popover($('#toggle-timer'), $('#timer-panel'));
+  const pop = popover($('#toggle-timer'), $('#timer-panel'), {
+    onOpen() {
+      viewing = null;
+      render();
+      place();
+    },
+  });
+  window.addEventListener('resize', place);
   $('#timer-pill').addEventListener('click', (e) => {
     e.stopPropagation(); // or it would count as clicking away
     pop.open();
@@ -130,12 +167,13 @@ export async function initTimer(settingsGetter) {
   $('#timer-start').addEventListener('click', startPause);
   $('#timer-reset').addEventListener('click', () => reset());
   for (const b of document.querySelectorAll('[data-timer-mode]')) {
-    b.addEventListener('click', () => reset({ mode: b.dataset.timerMode }));
+    b.addEventListener('click', () => pickMode(b.dataset.timerMode));
   }
 
   onStorageChange('local', (changes) => {
     if (changes.timer) {
       state = { ...initialTimer(), ...changes.timer.newValue };
+      viewing = null; // started, paused, reset or finished somewhere else
       noticeCompletion();
       render();
     }
