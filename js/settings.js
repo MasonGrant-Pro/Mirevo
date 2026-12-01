@@ -1,15 +1,15 @@
 import { sync, isExtension } from './store.js';
 import { $, h, svgIcon, ICONS } from './dom.js';
 import { fetchFeed } from './feeds.js';
+import { askToRead, canRead, stopReading } from './feed-access.js';
 import { MAX_CLOCKS, validTimeZone } from './clocks.js';
 import { downloadBackup, readBackup, restoreBackup, addNotes } from './backup.js';
 import { attachPlaceSuggest, placeLabel } from './places.js';
 
+// Their sites are in host_permissions in manifest.json, so they work without asking
 export const DEFAULT_FEEDS = [
-  { id: 'bhafc', title: 'Brighton & Hove Albion', url: 'https://feeds.bbci.co.uk/sport/football/teams/brighton-and-hove-albion/rss.xml' },
-  { id: 'hn', title: 'Hacker News', url: 'https://news.ycombinator.com/rss' },
-  { id: 'monevator', title: 'Monevator', url: 'https://monevator.com/feed/' },
   { id: 'bbc', title: 'BBC News', url: 'https://feeds.bbci.co.uk/news/rss.xml' },
+  { id: 'hn', title: 'Hacker News', url: 'https://news.ycombinator.com/rss' },
   { id: 'register', title: 'The Register', url: 'https://www.theregister.com/headlines.atom' },
 ];
 
@@ -118,8 +118,8 @@ export function initSettingsUI(getSettings, onChange) {
   }
 
   // An editable, reorderable list: feeds and world clocks both use it.
-  function renderEditor(list, key, nameField, label, detail) {
-    const redraw = () => renderEditor(list, key, nameField, label, detail);
+  function renderEditor(list, key, nameField, label, detail, onRemove) {
+    const redraw = () => renderEditor(list, key, nameField, label, detail, onRemove);
     const change = (items) => commit({ ...s, [key]: items });
     const move = (i, delta) => {
       const items = [...s[key]];
@@ -142,12 +142,13 @@ export function initSettingsUI(getSettings, onChange) {
           h('div', { class: 'feed-actions' },
             btn('up', 'Move up', () => move(i, -1)),
             btn('down', 'Move down', () => move(i, 1)),
-            btn('close', 'Remove', () => change(s[key].filter((_, k) => k !== i)).then(redraw))));
+            btn('close', 'Remove', () => change(s[key].filter((_, k) => k !== i)).then(redraw).then(() => onRemove?.(item)))));
       })
     );
   }
 
-  const renderFeedEditor = () => renderEditor($('#feed-editor'), 'feeds', 'title', 'Feed', (f) => f.url);
+  const renderFeedEditor = () => renderEditor($('#feed-editor'), 'feeds', 'title', 'Feed', (f) => f.url,
+    (f) => stopReading(f.url, s.feeds.map((x) => x.url)));
 
   function renderClockEditor() {
     renderEditor($('#clock-editor'), 'clocks', 'name', 'Clock', (c) => c.tz.replace(/_/g, ' '));
@@ -224,20 +225,35 @@ export function initSettingsUI(getSettings, onChange) {
     const error = $('#feed-error');
     const url = input.value.trim();
     if (!url) return;
+    const showError = () => {
+      error.hidden = false;
+      error.scrollIntoView({ block: 'nearest' });
+    };
     error.hidden = true;
     button.disabled = true;
     button.textContent = 'Checking…';
+    let asked = false;
     try {
-      const host = new URL(url).hostname;
+      const { hostname: host, protocol } = new URL(url);
+      if (!/^https?:$/.test(protocol)) throw new Error('not a web address');
       if (s.feeds.some((f) => f.url === url)) throw new Error('already added');
+      if (!(await canRead(url))) {
+        if (!(await askToRead([url]))) {
+          error.textContent = `Mirevo can't add that feed without permission to read ${host}. Click Add to be asked again.`;
+          showError();
+          return;
+        }
+        asked = true;
+      }
       const feed = await fetchFeed(url);
       const feeds = [...s.feeds, { id: crypto.randomUUID(), title: feed.title || host, url }];
       input.value = '';
       await commit({ ...s, feeds });
       renderFeedEditor();
     } catch (e) {
+      if (asked) stopReading(url, s.feeds.map((f) => f.url));
       error.textContent = `Couldn't add that feed (${e.message}). Make sure it's an RSS or Atom feed URL, not the website's homepage.`;
-      error.hidden = false;
+      showError();
     } finally {
       button.disabled = false;
       button.textContent = 'Add';

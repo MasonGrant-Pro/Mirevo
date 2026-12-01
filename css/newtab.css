@@ -225,6 +225,8 @@ body.news-open .app { margin-right: var(--news-w); }
 .hint { font-size: 12.5px; color: var(--fg-dim); margin: -4px 0 12px; line-height: 1.4; }
 .hint.error { color: var(--danger); margin-top: 8px; }
 
+.feed-notice { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.feed-allow { flex: none; padding: 3px 12px; font-size: 13px; }
 .feed-editor { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .feed-editor li {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 6px; align-items: center;

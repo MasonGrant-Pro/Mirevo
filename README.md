@@ -124,6 +124,8 @@ Sync isn't a backup: a change or deletion on one computer reaches the others. Ex
 
 Paste any RSS or Atom feed URL into **Settings → News Feeds**. Mirevo checks the feed before adding it and uses the feed's own title, which you can rename.
 
+The starter feeds' sites (BBC, Hacker News and The Register) work straight away. For any other site, Chrome asks your permission the first time. A feed that arrives by sync or from a backup shows an **Allow** button until you give it on that computer.
+
 Some feeds to start with:
 
 | Feed | URL |
@@ -150,7 +152,7 @@ That's Chrome's own footer. Chrome adds it to any new tab page that comes from a
 
 ## Privacy and permissions
 
-Mirevo has no server, no analytics and no account. It only talks to the services listed below, and only for the features you have switched on.
+Mirevo has no server, no analytics and no account. It only talks to the services listed below, and only for the features you have switched on. The full [privacy policy](PRIVACY.md) has the details.
 
 | Permission | Why it's needed |
 |---|---|
@@ -160,13 +162,14 @@ Mirevo has no server, no analytics and no account. It only talks to the services
 | `geolocation` | Finds your location for the weather, only if you haven't typed a town. Coordinates are rounded to about 1 km before use. |
 | `favicon` | Shows site icons for your quick links from Chrome's own icon cache, so no third-party icon service is used. |
 | `alarms`, `notifications` | Lets the focus timer finish and notify you even when no Mirevo tab is open. |
-| Access to all sites (`<all_urls>`) | Lets Mirevo fetch any RSS feed you add. Normal web pages are blocked from reading other sites (CORS), but extensions can do it with this permission. Mirevo only requests the feed URLs you add and the services below. |
+| Access to `feeds.bbci.co.uk`, `news.ycombinator.com`, `www.theregister.com` and `api.theregister.com` | Lets Mirevo read the starter feeds. |
+| Access to other sites (optional) | Asked for one site at a time, when you add a feed from it. Normal web pages are blocked from reading other sites (CORS), so an extension needs this. Removing the feed gives it up. |
 
 **Services Mirevo contacts:** your photo source ([Lorem Picsum](https://picsum.photos/) or the [Unsplash API](https://unsplash.com/developers)), [Open-Meteo](https://open-meteo.com/) (weather and town lookup), [BigDataCloud](https://www.bigdatacloud.com/) (turns your rounded coordinates into a town name, only when using your location), and the feeds you add.
 
 ## Development
 
-Mirevo is plain HTML, CSS and JavaScript (ES modules), with no build step and no dependencies.
+Mirevo is plain HTML, CSS and JavaScript (ES modules), with no build step (apart from zipping it for the store) and no dependencies.
 
 ```
 manifest.json      Extension config (Manifest V3)
@@ -178,6 +181,7 @@ css/newtab.css     All styles
 js/main.js         Start-up and wiring: clock, greeting, focus, quote, search, news panel
 js/photo.js        Background photo fetching, caching and prefetching
 js/feeds.js        RSS/Atom fetching, parsing, caching and the side panel
+js/feed-access.js  Permission to read feeds' sites
 js/newsmenu.js     News hover menu under the search box
 js/weather.js      Weather widget, 5-day and hourly forecast (Open-Meteo)
 js/places.js       Town lookup and suggestions
@@ -196,6 +200,8 @@ js/sortable.js     Drag-to-reorder helper
 js/quotes.js       The quote list (add your own here)
 js/store.js        Storage wrapper (chrome.storage, or localStorage outside the extension)
 js/dom.js          Small DOM helpers and icons
+scripts/package.sh Builds the Chrome Web Store zip
+store/             Chrome Web Store text and images
 ```
 
 **Working on it:** edit the files, click reload on the Mirevo card in `chrome://extensions`, then open a new tab. To debug, right-click the page and choose **Inspect**.
@@ -229,6 +235,12 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 ## Version history
 
 The version you're running is shown at the top of Settings.
+
+### 0.9.0 (2 December 2026)
+
+- Mirevo no longer asks for access to every site. Feeds from sites other than the starter feeds' ask for permission when you add them.
+- New installs start with BBC News, Hacker News and The Register. Your own feeds aren't changed.
+- A privacy policy, new screenshots, and files for the Chrome Web Store.
 
 ### 0.8.0 (1 December 2026)
 

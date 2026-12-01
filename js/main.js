@@ -3,6 +3,7 @@ import { $, h, svgIcon, ICONS, safeUrl } from './dom.js';
 import { loadSettings, saveSettings, initSettingsUI } from './settings.js';
 import { initPhoto, changePhoto } from './photo.js';
 import { renderNews } from './feeds.js';
+import { onAccessChange } from './feed-access.js';
 import { QUOTES, quoteIndexForToday } from './quotes.js';
 import { initWeather, refreshWeather } from './weather.js';
 import { initLinks } from './links.js';
@@ -166,6 +167,12 @@ async function refreshNews(force = false) {
   }
 }
 
+function reloadNews() {
+  newsLoaded = false;
+  resetNewsMenu();
+  if (!$('#news').hidden) refreshNews();
+}
+
 function setNewsOpen(open, remember = true) {
   open = open && settings.show.news;
   $('#news').hidden = !open;
@@ -179,6 +186,7 @@ async function initNews() {
   $('#refresh-news').addEventListener('click', () => refreshNews(true));
   const { newsOpen = false } = await local.get('newsOpen');
   setNewsOpen(newsOpen, false);
+  onAccessChange(reloadNews);
 }
 
 /* ---------- Settings ---------- */
@@ -210,9 +218,7 @@ function onSettingsChanged(next, changed) {
     if (settings.show.news) local.get('newsOpen').then(({ newsOpen = false }) => setNewsOpen(newsOpen, false));
   }
   if (changed.has('feeds') || changed.has('feedItems')) {
-    newsLoaded = false;
-    resetNewsMenu();
-    if (!$('#news').hidden) refreshNews();
+    reloadNews();
   }
   if (['photoSource', 'unsplashKey', 'unsplashQuery'].some((k) => changed.has(k))) {
     newPhoto({ discardQueued: true });

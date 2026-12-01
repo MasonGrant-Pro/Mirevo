@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Mirevo",
   "description": "A calm, focused new tab: photo, daily focus, weather, world clocks, to-dos, notes, focus timer and your news feeds.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5uFn5bUmrpWWYoa3+AkAqyfepOEWIyt7dpUazcmby2HQ/rObyk5x4yGKnxngbg8moq4E0t383wSHSIQeNcvW2K9sS6kW9XjVyIt2V/GcUv9EUY4860NiKOKe2kkfiwVN4iuEIr4yLTORGsdR2XXco6hssUArASwzUwPHzkqgYkKHUWVetMlzKOcNoiI1glr6Uzr6FIosA/9T0ea2ZXlmkuxqjT3VqYqnRovHaOpeJb3FGircnoaylHmRZo92qPf1gfAUuaR12hKvWb1BGGaYv+qWzw530mYy63TTyI9s0ElcG0lmKgq692h4CpI1ReecHZ/r3qb06pWOnCSifnEVNwIDAQAB",
   "icons": {
     "16": "icons/icon-16.png",
@@ -18,5 +18,11 @@
     "type": "module"
   },
   "permissions": ["storage", "unlimitedStorage", "search", "geolocation", "favicon", "alarms", "notifications"],
-  "host_permissions": ["<all_urls>"]
+  "host_permissions": [
+    "https://feeds.bbci.co.uk/*",
+    "https://news.ycombinator.com/*",
+    "https://www.theregister.com/*",
+    "https://api.theregister.com/*"
+  ],
+  "optional_host_permissions": ["*://*/*"]
 }

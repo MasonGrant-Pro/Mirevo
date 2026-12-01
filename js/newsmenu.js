@@ -2,6 +2,7 @@
 // open until you click away; hover a feed for its top stories and when each was published.
 import { $, h, svgIcon, ICONS, safeUrl, timeAgo } from './dom.js';
 import { loadFeeds } from './feeds.js';
+import { allowNotice } from './feed-access.js';
 
 const OPEN_DELAY = 120;
 const CLOSE_DELAY = 350; // forgiving, so crossing a gap doesn't shut the menu
@@ -9,7 +10,7 @@ const SWITCH_DELAY = 90; // lets you move diagonally towards the stories
 
 let getSettings;
 let showPanel;
-let states = new Map(); // feed id -> { entry, loading, error }
+let states = new Map(); // feed id -> { entry, loading, error, blocked }
 let activeId = null;
 let hoverTimer;
 let switchTimer;
@@ -33,14 +34,15 @@ function renderStories() {
   const feed = feeds.find((f) => f.id === activeId);
   box.hidden = !feed;
   if (!feed) return;
-  const { entry, loading, error } = states.get(feed.id) || { loading: true };
+  const { entry, loading, error, blocked } = states.get(feed.id) || { loading: true };
   const items = (entry?.items || []).slice(0, feedItems);
   const site = safeUrl(entry?.link);
   box.replaceChildren(
     ...[
       h('h3', {}, site ? h('a', { href: site }, feed.title) : feed.title),
       error && h('p', { class: 'status error' }, entry ? `Couldn't refresh (${error}).` : `Couldn't load this feed (${error}).`),
-      !items.length && !error && h('p', { class: 'status' }, loading ? 'Loading…' : 'No stories right now.'),
+      blocked && h('p', { class: 'status' }, allowNotice(feed, feeds)),
+      !items.length && !error && !blocked && h('p', { class: 'status' }, loading ? 'Loading…' : 'No stories right now.'),
       h('ol', {}, items.map((it) =>
         h('li', {}, h('a', { href: safeUrl(it.link) || undefined },
           it.title,

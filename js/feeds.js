@@ -1,6 +1,7 @@
-// RSS / Atom feeds. Extension pages can fetch any site (host_permissions), so
-// no proxy server is needed. Results are cached so new tabs render instantly.
+// RSS / Atom feeds. Extension pages can fetch any site they've been allowed to
+// (feed-access.js), so no proxy server is needed. Results are cached so new tabs render instantly.
 import { local } from './store.js';
+import { canRead, allowNotice } from './feed-access.js';
 import { h, safeUrl, timeAgo } from './dom.js';
 
 const REFRESH_AFTER = 20 * 60 * 1000; // 20 minutes
@@ -96,6 +97,12 @@ function feedCard(feed) {
       status.textContent = 'No stories right now.';
       status.hidden = entry.items.length > 0;
     },
+    blocked(notice, hasItems) {
+      status.className = 'status';
+      status.replaceChildren(notice);
+      status.hidden = false;
+      if (!hasItems) list.replaceChildren();
+    },
     loading(on) {
       el.classList.toggle('loading', on);
     },
@@ -133,7 +140,7 @@ function refreshFeed(url) {
 }
 
 // Calls onUpdate(feed, { entry, loading, error }) straight away with anything cached,
-// then again when a stale feed has been refreshed (or failed to).
+// then again when a stale feed has been refreshed (or failed to, or isn't allowed yet).
 export async function loadFeeds(feeds, onUpdate, { force = false } = {}) {
   await getCache();
   let changed = false;
@@ -143,6 +150,7 @@ export async function loadFeeds(feeds, onUpdate, { force = false } = {}) {
       const stale = force || !cached || Date.now() - cached.fetched >= REFRESH_AFTER;
       onUpdate(f, { entry: cached, loading: stale, error: null });
       if (!stale) return;
+      if (!(await canRead(f.url))) return onUpdate(f, { entry: cached, loading: false, error: null, blocked: true });
       try {
         const entry = await refreshFeed(f.url);
         changed = true;
@@ -172,10 +180,11 @@ export async function renderNews(container, settings, { force = false } = {}) {
     container.append(h('p', { class: 'empty' }, 'No feeds yet. Add some in Settings.'));
     return;
   }
-  await loadFeeds(settings.feeds, (f, { entry, loading, error }) => {
+  await loadFeeds(settings.feeds, (f, { entry, loading, error, blocked }) => {
     const card = cards.get(f.id);
     card.loading(loading);
     if (entry) card.fill(entry, settings.feedItems);
+    if (blocked) card.blocked(allowNotice(f, settings.feeds), !!entry);
     if (error) card.error(entry ? `Couldn't refresh (${error}).` : `Couldn't load this feed (${error}).`, !!entry);
   }, { force });
 }
