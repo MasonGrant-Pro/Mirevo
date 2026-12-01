@@ -212,7 +212,7 @@ Then open <http://localhost:8765/newtab.html>. Most things work, but some need t
 
 The version you're running is shown at the top of Settings.
 
-### 0.7.0 (2 December 2026)
+### 0.7.0 (1 December 2026)
 
 - Click the note that's showing to hide it and leave just the list.
 - Notes reopens as you left it, including in new tabs.
