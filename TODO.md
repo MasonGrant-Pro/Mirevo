@@ -111,6 +111,7 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [x] Merge into `main`, so the privacy policy's link works, then tag `v0.9.0`.
 - [x] First upload, checking the item keeps the ID `oipbimdacbacjmgcjilaanoeaafpklco`.
 - [x] Submit for review (2 December 2026).
+- [x] Approved and published (3 December 2026): https://chromewebstore.google.com/detail/mirevo/oipbimdacbacjmgcjilaanoeaafpklco
 - [ ] Once published: move each computer to the store version, exporting a backup first.
 
 **Test:** fresh install, update from 0.8.0, a 0.8.0 backup, allow and decline, feeds from sync, remove a feed.
