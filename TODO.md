@@ -116,3 +116,14 @@ Order matters: the live folder must not change until its backup is exported, bec
 - [ ] Once published: move each computer to the store version, exporting a backup first.
 
 **Test:** fresh install, update from 0.8.0, a 0.8.0 backup, allow and decline, feeds from sync, remove a feed.
+
+## Ideas: getting first users (from saved reels, 19 December 2026)
+
+Creators' advice, not tested.
+
+- [ ] List Mirevo on AlternativeTo and SaaSHub as an alternative to the new tab pages people already know. Free, and AI search tools are said to read these pages. [reel](https://www.instagram.com/reel/DdO-45MxCY_/)
+- [ ] Find people with the problem and ask them one by one to try it. Watch what confuses them, then ask where they'd tell a friend about it. [reel](https://www.instagram.com/reel/DekwR25lJgt/)
+- [ ] Post where people already look, such as Hacker News, rather than relying on a launch day. [reel](https://www.instagram.com/reel/DgYG72Mg9BF/)
+- [ ] Talk to likely users before building the next feature, not friends and family. [reel](https://www.instagram.com/reel/Df0yP8wA-Bu/)
+- [ ] Keep to one problem, and cut features that don't serve it. [reel](https://www.instagram.com/reel/DfzT3IzBj3L/) A narrow audience is easier to keep than everyone. [reel](https://www.instagram.com/reel/Dfw7Pwap9_f/)
+- [ ] For store screenshots and first-run, look at proven screens on sites like Mobbin. Borrow the structure, not the design. [reel](https://www.instagram.com/reel/Dc2UeNSg-Lo/)
